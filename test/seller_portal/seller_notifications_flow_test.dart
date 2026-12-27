@@ -17,7 +17,7 @@ void main() {
 
     await tapSellerKey(tester, 'seller_dashboard_notifications');
     await tapSellerKey(tester, 'seller_notification_NTF-SYN-4');
-    expect(find.text('Review Claim'), findsOneWidget);
+    expect(find.text('Claim Details'), findsOneWidget);
     await tapSellerKey(tester, 'seller_page_back');
     expect(find.byKey(const Key('seller_unread_NTF-SYN-4')), findsNothing);
     await tapSellerKey(tester, 'seller_page_back');

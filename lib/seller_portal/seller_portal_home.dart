@@ -136,7 +136,7 @@ class _SellerPortalHomeState extends State<SellerPortalHome> {
         SellerDashboardNavigationTab.claims: SellerClaimsPage(
           controller: _claimsController,
           onClaimPressed: (SellerClaim claim) =>
-              _open(AppRoutes.sellerClaimReview, arguments: claim.id),
+              _open(AppRoutes.sellerClaimDetails, arguments: claim.id),
         ),
         SellerDashboardNavigationTab.applications: SellerApplicationsPage(
           controller: _applicationsController,

@@ -26,7 +26,7 @@ class SellerClaimAnalysisSection extends StatelessWidget {
             icon: Icons.hourglass_top_rounded,
             title: 'AI analysis pending',
             message:
-                'No score is available yet. Review the evidence manually or check again later.',
+                'The claim is decided automatically as soon as the score is ready.',
           )
         else ...<Widget>[
           FraudRiskScoreGauge(
@@ -59,7 +59,7 @@ class SellerClaimAnalysisSection extends StatelessWidget {
                 const Padding(
                   padding: EdgeInsets.only(bottom: 8),
                   child: Text(
-                    'The AI score supports your review. The final decision is yours.',
+                    'Low risk is approved, high risk is rejected, and medium risk needs more evidence.',
                     style: TextStyle(
                       color: AppColors.textSecondary,
                       fontSize: 11,

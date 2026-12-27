@@ -7,9 +7,11 @@ import '../../domain/entities/claim_image.dart';
 import '../../domain/entities/claim_payment.dart';
 import '../../domain/entities/claim_submission_result.dart';
 import '../../domain/entities/claim_timeline_event.dart';
+import '../../domain/entities/fraud_risk_level.dart';
 import '../../domain/entities/incident_details.dart';
 import '../../domain/entities/insurance_claim.dart';
 import '../../domain/repositories/claim_status_repository.dart';
+import '../../domain/services/claim_decision_rule.dart';
 
 class MockClaimStatusRepository implements ClaimStatusRepository {
   MockClaimStatusRepository({
@@ -116,6 +118,15 @@ class MockClaimStatusRepository implements ClaimStatusRepository {
     return List<InsuranceClaim>.unmodifiable(claims);
   }
 
+  static ClaimStatus _statusForScore(int score) => switch (claimOutcomeForRisk(
+    fraudRiskLevelForScore(score),
+  )) {
+    ClaimOutcome.pending => ClaimStatus.underReview,
+    ClaimOutcome.approved => ClaimStatus.approved,
+    ClaimOutcome.rejected => ClaimStatus.rejected,
+    ClaimOutcome.moreEvidenceRequired => ClaimStatus.additionalEvidenceRequired,
+  };
+
   @override
   Future<InsuranceClaim?> getClaimById(String claimId) async {
     await _waitForMockResponse();
@@ -130,11 +141,10 @@ class MockClaimStatusRepository implements ClaimStatusRepository {
     if (claimId.startsWith('CLM-')) {
       final InsuranceClaim submittedClaim = _claim(
         id: claimId,
-        status: ClaimStatus.underReview,
+        status: _statusForScore(20),
         submittedAt: DateTime.now(),
         riskScore: 20,
         classification: EvidenceClassification.authentic,
-        requiresManualReview: true,
       );
       _claims.add(submittedClaim);
       return submittedClaim;
@@ -213,7 +223,7 @@ class MockClaimStatusRepository implements ClaimStatusRepository {
                   : 94,
               detectedIssues: classification == EvidenceClassification.authentic
                   ? const <String>[]
-                  : const <String>['Evidence requires claim officer review.'],
+                  : const <String>['Evidence raised concerns.'],
               requiresManualReview: requiresManualReview || riskScore > 30,
               modelVersion: 'InsureX Vision 1.4',
               analysisTimestamp: analysisTime,
@@ -247,7 +257,7 @@ class MockClaimStatusRepository implements ClaimStatusRepository {
               reason:
                   'The documented incident falls outside the selected policy coverage.',
               message:
-                  'A claim officer completed the review. Contact support if you need clarification.',
+                  'The claim was decided automatically by its risk score. Contact support if you need clarification.',
             )
           : null,
       payment: approved
@@ -338,7 +348,7 @@ class MockClaimStatusRepository implements ClaimStatusRepository {
       events.add(
         ClaimTimelineEvent(
           stage: ClaimTimelineStage.manualReview,
-          title: 'Manual Review Started',
+          title: 'Risk Score Checked',
           state: ClaimTimelineEventState.completed,
           occurredAt: analysisTime.add(const Duration(minutes: 13)),
         ),

@@ -16,7 +16,7 @@ abstract final class ClaimTimelineBuilder {
             fallbackTime: claim.submittedAt,
           ),
           _upcoming(ClaimTimelineStage.aiAnalysis, 'AI Analysis Pending'),
-          _upcoming(ClaimTimelineStage.manualReview, 'Review Pending'),
+          _upcoming(ClaimTimelineStage.manualReview, 'Risk Check Pending'),
           _upcoming(ClaimTimelineStage.decision, 'Decision Pending'),
           _upcoming(ClaimTimelineStage.payment, 'Payment Pending'),
         ];
@@ -31,7 +31,7 @@ abstract final class ClaimTimelineBuilder {
                 : 'AI Analysis in Progress',
             ClaimTimelineEventState.current,
           ),
-          _upcoming(ClaimTimelineStage.manualReview, 'Review Pending'),
+          _upcoming(ClaimTimelineStage.manualReview, 'Risk Check Pending'),
           _upcoming(ClaimTimelineStage.decision, 'Decision Pending'),
           _upcoming(ClaimTimelineStage.payment, 'Payment Pending'),
         ];
@@ -44,7 +44,7 @@ abstract final class ClaimTimelineBuilder {
             'AI Analysis Completed',
             ClaimTimelineEventState.current,
           ),
-          _upcoming(ClaimTimelineStage.manualReview, 'Review Pending'),
+          _upcoming(ClaimTimelineStage.manualReview, 'Risk Check Pending'),
           _upcoming(ClaimTimelineStage.decision, 'Decision Pending'),
           _upcoming(ClaimTimelineStage.payment, 'Payment Pending'),
         ];
@@ -68,7 +68,7 @@ abstract final class ClaimTimelineBuilder {
           _item(
             claim,
             ClaimTimelineStage.manualReview,
-            'Manual Review',
+            'Risk Score Checked',
             ClaimTimelineEventState.completed,
           ),
           _item(
@@ -181,7 +181,7 @@ abstract final class ClaimTimelineBuilder {
     return _item(
       claim,
       ClaimTimelineStage.manualReview,
-      'Manual Review Completed',
+      'Risk Score Checked',
       ClaimTimelineEventState.completed,
     );
   }

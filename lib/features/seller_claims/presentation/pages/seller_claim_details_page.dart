@@ -4,36 +4,34 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/glass_action_button.dart';
 import '../../../claims/presentation/widgets/claim_blockchain_status_card.dart';
 import '../../../seller_shared/presentation/formatters/seller_formatters.dart';
-import '../../../seller_shared/presentation/widgets/seller_action_button.dart';
 import '../../../seller_shared/presentation/widgets/seller_dialogs.dart';
 import '../../../seller_shared/presentation/widgets/seller_record_page.dart';
 import '../../../seller_shared/presentation/widgets/seller_section_card.dart';
 import '../../../seller_shared/presentation/widgets/seller_status_badge.dart';
-import '../../application/controllers/seller_claim_review_controller.dart';
+import '../../application/controllers/seller_claim_details_controller.dart';
 import '../../domain/entities/seller_claim.dart';
 import '../widgets/seller_claim_analysis_section.dart';
-import '../widgets/seller_claim_approval_dialog.dart';
 import '../widgets/seller_claim_badges.dart';
 
-class SellerClaimReviewPage extends StatelessWidget {
-  const SellerClaimReviewPage({
+class SellerClaimDetailsPage extends StatelessWidget {
+  const SellerClaimDetailsPage({
     required this.controller,
     required this.onBack,
-    required this.onDecisionSaved,
+    required this.onSettled,
     required this.onCopyTransactionHash,
     super.key,
   });
 
-  final SellerClaimReviewController controller;
+  final SellerClaimDetailsController controller;
   final VoidCallback onBack;
-  final ValueChanged<String> onDecisionSaved;
+  final VoidCallback onSettled;
   final ValueChanged<String> onCopyTransactionHash;
 
   @override
   Widget build(BuildContext context) {
     return SellerRecordPage<SellerClaim>(
       controller: controller,
-      title: 'Review Claim',
+      title: 'Claim Details',
       onBack: onBack,
       notFoundMessage: 'This claim is no longer available.',
       contentBuilder: _buildContent,
@@ -102,7 +100,7 @@ class SellerClaimReviewPage extends StatelessWidget {
       if (decision != null) ...<Widget>[
         gap,
         SellerSectionCard(
-          title: 'Latest Decision',
+          title: 'Automatic Decision',
           child: Column(
             children: <Widget>[
               if (decision.approvedAmount != null)
@@ -140,30 +138,6 @@ class SellerClaimReviewPage extends StatelessWidget {
             style: TextStyle(color: AppColors.textSecondary, fontSize: 12),
           ),
         ),
-      if (claim.canBeDecided) ...<Widget>[
-        const SizedBox(height: 20),
-        GlassActionButton(
-          key: const Key('seller_claim_approve'),
-          label: 'Approve Claim',
-          onPressed: isBusy ? null : () => _approve(context, claim),
-        ),
-        const SizedBox(height: 12),
-        SellerActionButton(
-          key: const Key('seller_claim_request_evidence'),
-          label: 'Request Evidence',
-          icon: Icons.add_a_photo_outlined,
-          tone: SellerStatusTone.warning,
-          onPressed: isBusy ? null : () => _requestEvidence(context),
-        ),
-        const SizedBox(height: 12),
-        SellerActionButton(
-          key: const Key('seller_claim_reject'),
-          label: 'Reject Claim',
-          icon: Icons.cancel_outlined,
-          tone: SellerStatusTone.danger,
-          onPressed: isBusy ? null : () => _reject(context),
-        ),
-      ],
       if (claim.canBeSettled) ...<Widget>[
         const SizedBox(height: 20),
         GlassActionButton(
@@ -173,46 +147,6 @@ class SellerClaimReviewPage extends StatelessWidget {
         ),
       ],
     ];
-  }
-
-  Future<void> _approve(BuildContext context, SellerClaim claim) async {
-    final SellerClaimApproval? approval = await showSellerClaimApprovalDialog(
-      context,
-      claim: claim,
-    );
-    if (approval != null &&
-        await controller.approve(
-          amount: approval.amount,
-          reason: approval.reason,
-        )) {
-      onDecisionSaved('Claim approved.');
-    }
-  }
-
-  Future<void> _reject(BuildContext context) async {
-    final String? reason = await showSellerReasonDialog(
-      context,
-      title: 'Reject claim',
-      message: 'The customer will see this reason.',
-      confirmLabel: 'Reject',
-      tone: SellerStatusTone.danger,
-    );
-    if (reason != null && await controller.reject(reason)) {
-      onDecisionSaved('Claim rejected.');
-    }
-  }
-
-  Future<void> _requestEvidence(BuildContext context) async {
-    final String? reason = await showSellerReasonDialog(
-      context,
-      title: 'Request evidence',
-      message: 'Tell the customer which photos or documents are needed.',
-      confirmLabel: 'Send Request',
-      tone: SellerStatusTone.warning,
-    );
-    if (reason != null && await controller.requestEvidence(reason)) {
-      onDecisionSaved('Evidence request sent.');
-    }
   }
 
   Future<void> _settle(BuildContext context, SellerClaim claim) async {
@@ -227,7 +161,7 @@ class SellerClaimReviewPage extends StatelessWidget {
       tone: SellerStatusTone.success,
     );
     if (confirmed && await controller.settle()) {
-      onDecisionSaved('Claim settled.');
+      onSettled();
     }
   }
 }

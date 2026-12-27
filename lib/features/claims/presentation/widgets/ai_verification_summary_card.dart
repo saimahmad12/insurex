@@ -7,14 +7,9 @@ import '../../domain/entities/insurance_claim.dart';
 import 'claim_formatters.dart';
 
 class AiVerificationSummaryCard extends StatelessWidget {
-  const AiVerificationSummaryCard({
-    required this.claim,
-    required this.requiresManualReview,
-    super.key,
-  });
+  const AiVerificationSummaryCard({required this.claim, super.key});
 
   final InsuranceClaim claim;
-  final bool requiresManualReview;
 
   @override
   Widget build(BuildContext context) {
@@ -97,10 +92,7 @@ class AiVerificationSummaryCard extends StatelessWidget {
               label: 'Images analysed',
               value: '${result.analysedImageCount}',
             ),
-            _AnalysisRow(
-              label: 'Manual review',
-              value: requiresManualReview ? 'Required' : 'Standard review',
-            ),
+            _AnalysisRow(label: 'Decision', value: 'Automatic, by risk score'),
             _AnalysisRow(label: 'Model version', value: result.modelVersion),
             _AnalysisRow(
               label: 'Analysed at',
@@ -161,12 +153,12 @@ class AiVerificationSummaryCard extends StatelessWidget {
   static String _message(EvidenceClassification classification) {
     switch (classification) {
       case EvidenceClassification.authentic:
-        return 'No suspicious image manipulation was detected. Your claim has been sent for review.';
+        return 'No suspicious image manipulation was detected. Your claim is decided by its risk score.';
       case EvidenceClassification.manipulated:
       case EvidenceClassification.aiGenerated:
-        return 'The uploaded evidence requires further review. A claim officer will review your submission.';
+        return 'The uploaded evidence raised concerns. Your claim is decided by its risk score.';
       case EvidenceClassification.inconclusive:
-        return 'The AI analysis could not reach a reliable result. Manual review is required.';
+        return 'The AI analysis could not reach a reliable result. More evidence is required.';
     }
   }
 }
@@ -192,10 +184,7 @@ class _AnalysisRow extends StatelessWidget {
           Expanded(
             child: Text(
               label,
-              style: TextStyle(
-                color: AppColors.textSecondary,
-                fontSize: 11.5,
-              ),
+              style: TextStyle(color: AppColors.textSecondary, fontSize: 11.5),
             ),
           ),
           const SizedBox(width: 12),

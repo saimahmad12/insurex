@@ -3,15 +3,20 @@ import '../../../claims/domain/entities/ai_verification_result.dart';
 import '../../../claims/domain/entities/blockchain_claim_record.dart';
 import '../../domain/entities/seller_claim.dart';
 import '../../domain/repositories/seller_claims_repository.dart';
+import '../../domain/services/seller_claim_auto_decision.dart';
 
 class MockSellerClaimsRepository implements SellerClaimsRepository {
   MockSellerClaimsRepository({
     this.delay = const Duration(milliseconds: 500),
     this.shouldFail = false,
     List<SellerClaim>? initialClaims,
+    SellerClaimAutoDecision autoDecision = const SellerClaimAutoDecision(),
     DateTime Function()? clock,
   }) : _clock = clock ?? DateTime.now {
-    _claims = <SellerClaim>[...initialClaims ?? _defaultClaims(_clock())];
+    // Stands in for the backend, which decides once the AI score is known.
+    _claims = (initialClaims ?? _defaultClaims(_clock()))
+        .map(autoDecision.apply)
+        .toList();
   }
 
   final Duration delay;
@@ -30,54 +35,6 @@ class MockSellerClaimsRepository implements SellerClaimsRepository {
     await _respond();
     final int index = _indexOf(claimId);
     return index < 0 ? null : _claims[index];
-  }
-
-  @override
-  Future<SellerClaim> approve(
-    String claimId, {
-    required double amount,
-    required String reason,
-  }) {
-    return _update(
-      claimId,
-      isAllowed: (SellerClaim claim) =>
-          claim.canBeDecided && claim.isPayable(amount),
-      update: (SellerClaim claim) => claim.copyWith(
-        status: SellerClaimReviewStatus.approved,
-        decision: SellerClaimDecision(
-          reason: reason,
-          decidedAt: _clock(),
-          approvedAmount: amount,
-        ),
-      ),
-    );
-  }
-
-  @override
-  Future<SellerClaim> reject(String claimId, {required String reason}) {
-    return _update(
-      claimId,
-      isAllowed: (SellerClaim claim) => claim.canBeDecided,
-      update: (SellerClaim claim) => claim.copyWith(
-        status: SellerClaimReviewStatus.rejected,
-        decision: SellerClaimDecision(reason: reason, decidedAt: _clock()),
-      ),
-    );
-  }
-
-  @override
-  Future<SellerClaim> requestEvidence(
-    String claimId, {
-    required String reason,
-  }) {
-    return _update(
-      claimId,
-      isAllowed: (SellerClaim claim) => claim.canBeDecided,
-      update: (SellerClaim claim) => claim.copyWith(
-        status: SellerClaimReviewStatus.evidenceRequired,
-        decision: SellerClaimDecision(reason: reason, decidedAt: _clock()),
-      ),
-    );
   }
 
   @override
@@ -136,18 +93,16 @@ class MockSellerClaimsRepository implements SellerClaimsRepository {
       required int submittedDaysAgo,
       required double amount,
       required double coverage,
-      required SellerClaimReviewStatus status,
       required Map<String, EvidenceClassification?> files,
       int? riskScore,
       int confidence = 90,
       List<String> issues = const <String>[],
-      SellerClaimDecision? decision,
-      DateTime? settledAt,
+      int? settledDaysAgo,
     }) {
       final Set<EvidenceClassification> found = files.values
           .whereType<EvidenceClassification>()
           .toSet();
-      return SellerClaim(
+      final SellerClaim submitted = SellerClaim(
         id: id,
         policyNumber: policyNumber,
         policyHolderName: holder,
@@ -158,7 +113,7 @@ class MockSellerClaimsRepository implements SellerClaimsRepository {
         submittedAt: daysAgo(submittedDaysAgo),
         claimedAmount: amount,
         coverageAmount: coverage,
-        status: status,
+        status: SellerClaimReviewStatus.underReview,
         evidence: <SellerClaimEvidence>[
           for (final MapEntry<String, EvidenceClassification?> file
               in files.entries)
@@ -179,9 +134,11 @@ class MockSellerClaimsRepository implements SellerClaimsRepository {
                 fraudRiskScore: riskScore,
                 confidenceScore: confidence,
                 detectedIssues: issues,
-                requiresManualReview: riskScore > 30,
+                requiresManualReview: false,
                 modelVersion: 'synthetic-vision-1.0',
-                analysisTimestamp: daysAgo(submittedDaysAgo),
+                analysisTimestamp: daysAgo(
+                  submittedDaysAgo,
+                ).add(const Duration(minutes: 5)),
                 analysedImageCount: files.length,
               ),
         blockchainRecord: riskScore == null
@@ -195,9 +152,15 @@ class MockSellerClaimsRepository implements SellerClaimsRepository {
                 transactionHash: 'demo-tx-${id.toLowerCase()}',
                 recordedAt: daysAgo(submittedDaysAgo),
               ),
-        decision: decision,
-        settledAt: settledAt,
       );
+      return settledDaysAgo == null
+          ? submitted
+          : const SellerClaimAutoDecision()
+                .apply(submitted)
+                .copyWith(
+                  status: SellerClaimReviewStatus.settled,
+                  settledAt: daysAgo(settledDaysAgo),
+                );
     }
 
     return <SellerClaim>[
@@ -211,7 +174,6 @@ class MockSellerClaimsRepository implements SellerClaimsRepository {
         submittedDaysAgo: 3,
         amount: 385000,
         coverage: 2800000,
-        status: SellerClaimReviewStatus.underReview,
         files: <String, EvidenceClassification?>{
           'rear_damage.jpg': EvidenceClassification.authentic,
           'repair_estimate.jpg': EvidenceClassification.authentic,
@@ -228,7 +190,6 @@ class MockSellerClaimsRepository implements SellerClaimsRepository {
         submittedDaysAgo: 2,
         amount: 1450000,
         coverage: 2800000,
-        status: SellerClaimReviewStatus.underReview,
         files: <String, EvidenceClassification?>{
           'front_damage.jpg': EvidenceClassification.manipulated,
           'crash_scene.jpg': EvidenceClassification.aiGenerated,
@@ -250,7 +211,6 @@ class MockSellerClaimsRepository implements SellerClaimsRepository {
         submittedDaysAgo: 0,
         amount: 64000,
         coverage: 1500000,
-        status: SellerClaimReviewStatus.underReview,
         files: <String, EvidenceClassification?>{'hospital_bill.jpg': null},
       ),
       claim(
@@ -263,17 +223,12 @@ class MockSellerClaimsRepository implements SellerClaimsRepository {
         submittedDaysAgo: 6,
         amount: 127500,
         coverage: 1500000,
-        status: SellerClaimReviewStatus.evidenceRequired,
         files: <String, EvidenceClassification?>{
           'discharge_summary.jpg': EvidenceClassification.inconclusive,
         },
         riskScore: 46,
         confidence: 58,
         issues: <String>['The document is too blurred to analyse'],
-        decision: SellerClaimDecision(
-          reason: 'Please upload a clear discharge summary.',
-          decidedAt: daysAgo(5),
-        ),
       ),
       claim(
         id: 'CLM-SYN-7815',
@@ -285,16 +240,10 @@ class MockSellerClaimsRepository implements SellerClaimsRepository {
         submittedDaysAgo: 12,
         amount: 910000,
         coverage: 8000000,
-        status: SellerClaimReviewStatus.approved,
         files: <String, EvidenceClassification?>{
           'kitchen_fire.jpg': EvidenceClassification.authentic,
         },
         riskScore: 12,
-        decision: SellerClaimDecision(
-          reason: 'Damage confirmed by the inspection report.',
-          decidedAt: daysAgo(4),
-          approvedAmount: 865000,
-        ),
       ),
       claim(
         id: 'CLM-SYN-7802',
@@ -306,16 +255,11 @@ class MockSellerClaimsRepository implements SellerClaimsRepository {
         submittedDaysAgo: 48,
         amount: 210000,
         coverage: 1500000,
-        status: SellerClaimReviewStatus.rejected,
         files: <String, EvidenceClassification?>{
           'invoice.jpg': EvidenceClassification.aiGenerated,
         },
         riskScore: 91,
         issues: <String>['The invoice appears to be computer generated'],
-        decision: SellerClaimDecision(
-          reason: 'The hospital could not confirm the submitted invoice.',
-          decidedAt: daysAgo(41),
-        ),
       ),
       claim(
         id: 'CLM-SYN-7790',
@@ -327,17 +271,11 @@ class MockSellerClaimsRepository implements SellerClaimsRepository {
         submittedDaysAgo: 95,
         amount: 240000,
         coverage: 8000000,
-        status: SellerClaimReviewStatus.settled,
         files: <String, EvidenceClassification?>{
           'broken_window.jpg': EvidenceClassification.authentic,
         },
         riskScore: 22,
-        decision: SellerClaimDecision(
-          reason: 'Police report and evidence are consistent.',
-          decidedAt: daysAgo(89),
-          approvedAmount: 240000,
-        ),
-        settledAt: daysAgo(86),
+        settledDaysAgo: 86,
       ),
     ];
   }

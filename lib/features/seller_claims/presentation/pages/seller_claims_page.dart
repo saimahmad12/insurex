@@ -24,12 +24,11 @@ class SellerClaimsPage extends StatelessWidget {
     return SellerListPage<SellerClaim, SellerClaimFilter>(
       controller: controller,
       title: 'Claims',
-      subtitle: 'High-risk claims are shown first',
+      subtitle: 'Decided automatically by AI risk score',
       searchHint: 'Search by claim, customer or policy',
       filters: SellerClaimFilter.values,
       filterLabelOf: (SellerClaimFilter filter) => switch (filter) {
-        SellerClaimFilter.open => 'Open',
-        SellerClaimFilter.highRisk => 'High Risk',
+        SellerClaimFilter.open => 'Undecided',
         SellerClaimFilter.toSettle => 'To Settle',
         SellerClaimFilter.rejected => 'Rejected',
         SellerClaimFilter.settled => 'Settled',

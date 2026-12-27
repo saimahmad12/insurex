@@ -7,16 +7,7 @@ abstract interface class SellerClaimsReader {
   Future<SellerClaim?> getClaimById(String claimId);
 }
 
+/// Claims are decided automatically, so a company can only settle them.
 abstract interface class SellerClaimsRepository implements SellerClaimsReader {
-  Future<SellerClaim> approve(
-    String claimId, {
-    required double amount,
-    required String reason,
-  });
-
-  Future<SellerClaim> reject(String claimId, {required String reason});
-
-  Future<SellerClaim> requestEvidence(String claimId, {required String reason});
-
   Future<SellerClaim> settle(String claimId);
 }

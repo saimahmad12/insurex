@@ -35,7 +35,7 @@ abstract final class AppRoutes {
 
   static const String sellerCustomerDetails = '/seller/customers/details';
 
-  static const String sellerClaimReview = '/seller/claims/review';
+  static const String sellerClaimDetails = '/seller/claims/details';
 
   static const String sellerApplicationReview = '/seller/applications/review';
 

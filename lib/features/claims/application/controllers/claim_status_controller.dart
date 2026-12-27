@@ -96,18 +96,6 @@ class ClaimStatusController extends ChangeNotifier {
   FraudRiskLevel get fraudRiskLevel =>
       fraudRiskLevelForScore(_claim?.aiVerificationResult?.fraudRiskScore);
 
-  bool get requiresManualReview {
-    final InsuranceClaim? currentClaim = _claim;
-    if (currentClaim == null) {
-      return false;
-    }
-    return currentClaim.aiVerificationResult?.requiresManualReview == true ||
-        fraudRiskLevel == FraudRiskLevel.medium ||
-        fraudRiskLevel == FraudRiskLevel.high ||
-        currentClaim.status == ClaimStatus.underReview ||
-        currentClaim.status == ClaimStatus.additionalEvidenceRequired;
-  }
-
   bool get showPaymentCard {
     final InsuranceClaim? currentClaim = _claim;
     if (payment == null) {

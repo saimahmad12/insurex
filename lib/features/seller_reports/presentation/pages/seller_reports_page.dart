@@ -119,7 +119,7 @@ class SellerReportsPage extends StatelessWidget {
               label: 'Decision time',
               value: decisionDays == null
                   ? 'No decisions yet'
-                  : '${decisionDays.toStringAsFixed(1)} days on average',
+                  : _decisionTime(decisionDays),
             ),
           ],
         ),
@@ -152,6 +152,10 @@ class SellerReportsPage extends StatelessWidget {
       ),
     ];
   }
+
+  static String _decisionTime(double days) => days >= 1
+      ? '${days.toStringAsFixed(1)} days on average'
+      : '${(days * Duration.minutesPerDay).round()} minutes on average';
 
   static SellerDistributionItem _statusItem(
     SellerClaimReviewStatus status,
