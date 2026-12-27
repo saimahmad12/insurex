@@ -19,6 +19,10 @@ abstract final class AppRoutes {
 
   static const String sellerHome = sellerDashboard;
 
+  static const String sellerProductDetails = '/seller/products/details';
+
+  static const String sellerProductForm = '/seller/products/form';
+
   static const String forgotPassword = '/forgot-password';
 
   static const String otpVerification = '/otp-verification';

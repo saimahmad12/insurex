@@ -37,6 +37,15 @@ class SellerRecordPage<T extends Object> extends StatelessWidget {
             children: <Widget>[
               SellerPageHeader(title: title, onBack: onBack),
               const SizedBox(height: 18),
+              if (controller.isSubmitting) ...<Widget>[
+                LinearProgressIndicator(
+                  key: const Key('seller_record_submitting'),
+                  minHeight: 3,
+                  color: AppColors.blue,
+                  backgroundColor: AppColors.blue.withValues(alpha: 0.12),
+                ),
+                const SizedBox(height: 12),
+              ],
               if (isLoaded)
                 ...contentBuilder(context, record)
               else
