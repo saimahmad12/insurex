@@ -1,0 +1,114 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+
+import '../core/navigation/app_routes.dart';
+import '../features/auth/domain/entities/account_role.dart';
+import '../features/auth/domain/entities/seller_authentication.dart';
+import '../features/auth/domain/entities/seller_registration.dart';
+import '../features/seller_dashboard/domain/entities/seller_dashboard.dart';
+import '../features/seller_products/application/controllers/seller_product_details_controller.dart';
+import '../features/seller_products/application/controllers/seller_product_form_controller.dart';
+import '../features/seller_products/application/validators/seller_product_validator.dart';
+import '../features/seller_products/domain/entities/seller_product.dart';
+import '../features/seller_products/presentation/pages/seller_product_details_page.dart';
+import '../features/seller_products/presentation/pages/seller_product_form_page.dart';
+import 'controller_scope.dart';
+import 'seller_portal_dependencies.dart';
+import 'seller_portal_home.dart';
+import 'seller_portal_messenger.dart';
+
+/// Builds every route of the insurance company portal.
+class SellerPortalRoutes {
+  const SellerPortalRoutes(this._dependencies);
+
+  final SellerPortalDependencies _dependencies;
+
+  Map<String, WidgetBuilder> build() => <String, WidgetBuilder>{
+    AppRoutes.sellerDashboard: _dashboard,
+    AppRoutes.sellerProductDetails: _productDetails,
+    AppRoutes.sellerProductForm: _productForm,
+  };
+
+  Widget _dashboard(BuildContext context) {
+    final SellerAccount? account = _argument<SellerAccount>(context);
+    return SellerPortalHome(
+      dependencies: _dependencies,
+      account: account == null
+          ? null
+          : SellerDashboardAccount(
+              companyName: account.companyName,
+              businessEmail: account.businessEmail,
+              status:
+                  account.authoritativeRole == AccountRole.seller &&
+                      account.registrationStatus ==
+                          SellerRegistrationStatus.approved
+                  ? SellerDashboardAccountStatus.approved
+                  : SellerDashboardAccountStatus.notApproved,
+            ),
+    );
+  }
+
+  Widget _productDetails(BuildContext context) {
+    final String productId = _argument<String>(context) ?? '';
+    return ControllerScope<SellerProductDetailsController>(
+      create: () {
+        final SellerProductDetailsController controller =
+            SellerProductDetailsController(
+              repository: _dependencies.productsRepository,
+              productId: productId,
+            );
+        unawaited(controller.load());
+        return controller;
+      },
+      builder:
+          (BuildContext context, SellerProductDetailsController controller) {
+            return SellerProductDetailsPage(
+              controller: controller,
+              onBack: () => Navigator.of(context).pop(),
+              onEdit: (SellerProduct product) async {
+                final Object? saved = await Navigator.of(
+                  context,
+                ).pushNamed(AppRoutes.sellerProductForm, arguments: product);
+                if (saved is SellerProduct && context.mounted) {
+                  await controller.load();
+                }
+              },
+              onDeleted: () {
+                showSellerPortalMessage(context, 'Product deleted.');
+                Navigator.of(context).pop();
+              },
+            );
+          },
+    );
+  }
+
+  Widget _productForm(BuildContext context) {
+    final SellerProduct? product = _argument<SellerProduct>(context);
+    return ControllerScope<SellerProductFormController>(
+      create: () => SellerProductFormController(
+        repository: _dependencies.productsRepository,
+        validator: const SellerProductValidator(),
+        originalProduct: product,
+      ),
+      builder: (BuildContext context, SellerProductFormController controller) {
+        return SellerProductFormPage(
+          controller: controller,
+          onBack: () => Navigator.of(context).pop(),
+          onSaved: (SellerProduct saved) {
+            showSellerPortalMessage(
+              context,
+              controller.isEditing ? 'Product updated.' : 'Product created.',
+            );
+            Navigator.of(context).pop(saved);
+          },
+        );
+      },
+    );
+  }
+
+  static T? _argument<T extends Object>(BuildContext context) {
+    final Object? arguments = ModalRoute.of(context)?.settings.arguments;
+    return arguments is T ? arguments : null;
+  }
+}
