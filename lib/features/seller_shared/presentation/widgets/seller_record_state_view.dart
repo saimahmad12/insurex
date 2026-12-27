@@ -8,13 +8,13 @@ class SellerRecordStateView extends StatelessWidget {
   const SellerRecordStateView({
     required this.controller,
     required this.notFoundMessage,
-    required this.onBack,
+    this.onBack,
     super.key,
   });
 
   final SellerRecordController<Object> controller;
   final String notFoundMessage;
-  final VoidCallback onBack;
+  final VoidCallback? onBack;
 
   @override
   Widget build(BuildContext context) {

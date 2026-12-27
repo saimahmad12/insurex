@@ -4,9 +4,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../core/navigation/app_routes.dart';
+import '../features/auth/application/validators/seller_auth_validator.dart';
 import '../features/auth/domain/entities/account_role.dart';
 import '../features/auth/domain/entities/seller_authentication.dart';
 import '../features/auth/domain/entities/seller_registration.dart';
+import '../features/profile/application/controllers/security_settings_controller.dart';
+import '../features/profile/presentation/pages/change_password_page.dart';
 import '../features/seller_applications/application/controllers/seller_application_review_controller.dart';
 import '../features/seller_applications/presentation/pages/seller_application_review_page.dart';
 import '../features/seller_claims/application/controllers/seller_claim_review_controller.dart';
@@ -26,8 +29,12 @@ import '../features/seller_products/application/validators/seller_product_valida
 import '../features/seller_products/domain/entities/seller_product.dart';
 import '../features/seller_products/presentation/pages/seller_product_details_page.dart';
 import '../features/seller_products/presentation/pages/seller_product_form_page.dart';
+import '../features/seller_profile/application/controllers/seller_profile_edit_controller.dart';
+import '../features/seller_profile/domain/entities/seller_company_profile.dart';
+import '../features/seller_profile/presentation/pages/seller_profile_edit_page.dart';
 import '../features/seller_reports/application/controllers/seller_reports_controller.dart';
 import '../features/seller_reports/presentation/pages/seller_reports_page.dart';
+import '../features/seller_shared/presentation/widgets/seller_state_view.dart';
 import 'controller_scope.dart';
 import 'seller_portal_dependencies.dart';
 import 'seller_portal_home.dart';
@@ -43,6 +50,8 @@ class SellerPortalRoutes {
     AppRoutes.sellerDashboard: _dashboard,
     AppRoutes.sellerProductDetails: _productDetails,
     AppRoutes.sellerProductForm: _productForm,
+    AppRoutes.sellerProfileEdit: _profileEdit,
+    AppRoutes.sellerChangePassword: _changePassword,
     AppRoutes.sellerNotifications: _notifications,
     AppRoutes.sellerReports: _reports,
     AppRoutes.sellerCustomerDetails: _customerDetails,
@@ -289,6 +298,53 @@ class SellerPortalRoutes {
               },
             );
           },
+    );
+  }
+
+  /// The page disposes its own controller, so no scope is needed.
+  Widget _changePassword(BuildContext context) {
+    return ChangePasswordPage(
+      controller: SecuritySettingsController(
+        repository: _dependencies.securityRepository,
+        authSessionRepository: _dependencies.sessionRepository,
+      ),
+      onBack: () => Navigator.of(context).pop(),
+      onPasswordChanged: () => Navigator.of(context).pushNamedAndRemoveUntil(
+        AppRoutes.sellerLogin,
+        (Route<dynamic> route) => false,
+      ),
+    );
+  }
+
+  Widget _profileEdit(BuildContext context) {
+    final SellerCompanyProfile? profile = _argument<SellerCompanyProfile>(
+      context,
+    );
+    if (profile == null) {
+      return const Scaffold(
+        body: SellerMessageView(
+          icon: Icons.business_outlined,
+          title: 'Profile unavailable',
+          message: 'Open this page from the company profile.',
+        ),
+      );
+    }
+    return ControllerScope<SellerProfileEditController>(
+      create: () => SellerProfileEditController(
+        repository: _dependencies.profileRepository,
+        validator: const SellerAuthValidator(),
+        profile: profile,
+      ),
+      builder: (BuildContext context, SellerProfileEditController controller) {
+        return SellerProfileEditPage(
+          controller: controller,
+          onBack: () => Navigator.of(context).pop(),
+          onSaved: () {
+            showSellerPortalMessage(context, 'Contact details updated.');
+            Navigator.of(context).pop();
+          },
+        );
+      },
     );
   }
 
