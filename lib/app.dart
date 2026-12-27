@@ -130,7 +130,6 @@ import 'features/dashboard/presentation/pages/dashboard_navigation_shell.dart';
 // ============================================================
 // SELLER DASHBOARD
 // ============================================================
-import 'features/seller_dashboard/data/repositories/mock_seller_dashboard_repository.dart';
 import 'features/seller_dashboard/domain/repositories/seller_dashboard_repository.dart';
 import 'features/seller_products/data/repositories/mock_seller_products_repository.dart';
 import 'features/seller_applications/data/repositories/mock_seller_applications_repository.dart';
@@ -143,6 +142,7 @@ import 'features/seller_shared/presentation/formatters/seller_formatters.dart';
 import 'features/auth/presentation/widgets/seller_auth_form_fields.dart';
 import 'features/seller_notifications/data/repositories/mock_seller_notifications_repository.dart';
 import 'features/seller_profile/data/repositories/mock_seller_profile_repository.dart';
+import 'seller_portal/aggregated_seller_dashboard_repository.dart';
 import 'seller_portal/seller_portal_dependencies.dart';
 import 'seller_portal/seller_portal_routes.dart';
 
@@ -299,31 +299,44 @@ class _InsureXAppState extends State<InsureXApp> {
         MockSellerProductsRepository();
     final MockSellerClaimsRepository claimsRepository =
         MockSellerClaimsRepository();
+    final MockSellerApplicationsRepository applicationsRepository =
+        MockSellerApplicationsRepository(
+          onApproved: (SellerApplication application) async {
+            customersRepository.issuePolicyFor(application);
+            productsRepository.recordIssuedPolicy(application.productId);
+          },
+        );
+    String categoryLabel(InsuranceCategory category) => category.label;
+    final AggregatedSellerReportsRepository reportsRepository =
+        AggregatedSellerReportsRepository(
+          customersReader: customersRepository,
+          claimsReader: claimsRepository,
+          builder: SellerReportBuilder(
+            categoryLabel: categoryLabel,
+            monthLabel: SellerFormatters.month,
+          ),
+        );
     return SellerPortalDependencies(
-      reportsRepository: AggregatedSellerReportsRepository(
-        customersReader: customersRepository,
-        claimsReader: claimsRepository,
-        builder: SellerReportBuilder(
-          categoryLabel: (InsuranceCategory category) => category.label,
-          monthLabel: SellerFormatters.month,
-        ),
-      ),
       dashboardRepository:
-          widget.sellerDashboardRepository ?? MockSellerDashboardRepository(),
-      applicationsRepository: MockSellerApplicationsRepository(
-        onApproved: (SellerApplication application) async {
-          customersRepository.issuePolicyFor(application);
-          productsRepository.recordIssuedPolicy(application.productId);
-        },
-      ),
+          widget.sellerDashboardRepository ??
+          AggregatedSellerDashboardRepository(
+            productsReader: productsRepository,
+            applicationsReader: applicationsRepository,
+            claimsReader: claimsRepository,
+            customersReader: customersRepository,
+            reportsReader: reportsRepository,
+            categoryLabel: categoryLabel,
+          ),
+      productsRepository: productsRepository,
+      applicationsRepository: applicationsRepository,
       claimsRepository: claimsRepository,
       customersRepository: customersRepository,
+      reportsRepository: reportsRepository,
       notificationsRepository: MockSellerNotificationsRepository(),
       profileRepository: MockSellerProfileRepository(),
       // The company session is separate from the customer session.
       sessionRepository: MockAuthSessionRepository(),
       securityRepository: MockSecurityRepository(),
-      productsRepository: productsRepository,
     );
   }
 
