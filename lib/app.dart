@@ -133,6 +133,7 @@ import 'features/dashboard/presentation/pages/dashboard_navigation_shell.dart';
 import 'features/seller_dashboard/data/repositories/mock_seller_dashboard_repository.dart';
 import 'features/seller_dashboard/domain/repositories/seller_dashboard_repository.dart';
 import 'features/seller_products/data/repositories/mock_seller_products_repository.dart';
+import 'features/seller_applications/data/repositories/mock_seller_applications_repository.dart';
 import 'seller_portal/seller_portal_dependencies.dart';
 import 'seller_portal/seller_portal_routes.dart';
 
@@ -286,6 +287,7 @@ class _InsureXAppState extends State<InsureXApp> {
     return SellerPortalDependencies(
       dashboardRepository:
           widget.sellerDashboardRepository ?? MockSellerDashboardRepository(),
+      applicationsRepository: MockSellerApplicationsRepository(),
       productsRepository: MockSellerProductsRepository(),
     );
   }

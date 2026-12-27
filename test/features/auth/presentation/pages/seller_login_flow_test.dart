@@ -46,7 +46,7 @@ void main() {
     await _openSellerLogin(tester);
     await _login(tester, 'approved@insurex.test');
 
-    for (final String tab in <String>['applications', 'claims', 'profile']) {
+    for (final String tab in <String>['claims', 'profile']) {
       await tester.tap(find.byKey(Key('seller_navigation_$tab')));
       await tester.pump();
 

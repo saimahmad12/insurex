@@ -3,6 +3,9 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../core/navigation/app_routes.dart';
+import '../features/seller_applications/application/controllers/seller_applications_controller.dart';
+import '../features/seller_applications/domain/entities/seller_application.dart';
+import '../features/seller_applications/presentation/pages/seller_applications_page.dart';
 import '../features/seller_dashboard/application/controllers/seller_dashboard_controller.dart';
 import '../features/seller_dashboard/application/controllers/seller_dashboard_navigation_controller.dart';
 import '../features/seller_dashboard/domain/entities/seller_dashboard.dart';
@@ -34,6 +37,8 @@ class _SellerPortalHomeState extends State<SellerPortalHome> {
   late final SellerDashboardNavigationController _navigationController;
   late final SellerProductsController _productsController;
 
+  late final SellerApplicationsController _applicationsController;
+
   @override
   void initState() {
     super.initState();
@@ -45,12 +50,16 @@ class _SellerPortalHomeState extends State<SellerPortalHome> {
     _productsController = SellerProductsController(
       repository: dependencies.productsRepository,
     );
+    _applicationsController = SellerApplicationsController(
+      repository: dependencies.applicationsRepository,
+    );
     _navigationController = SellerDashboardNavigationController(
       availableTabs: <SellerDashboardNavigationTab>{
         SellerDashboardNavigationTab.home,
         if (widget.account?.isApproved ??
             false) ...<SellerDashboardNavigationTab>{
           SellerDashboardNavigationTab.products,
+          SellerDashboardNavigationTab.applications,
         },
       },
     )..addListener(_loadSelectedTab);
@@ -62,6 +71,7 @@ class _SellerPortalHomeState extends State<SellerPortalHome> {
     _navigationController.dispose();
     _dashboardController.dispose();
     _productsController.dispose();
+    _applicationsController.dispose();
     super.dispose();
   }
 
@@ -76,6 +86,13 @@ class _SellerPortalHomeState extends State<SellerPortalHome> {
         onReturnToLogin: _returnToLogin,
       ),
       destinations: <SellerDashboardNavigationTab, Widget>{
+        SellerDashboardNavigationTab.applications: SellerApplicationsPage(
+          controller: _applicationsController,
+          onApplicationPressed: (SellerApplication application) => _open(
+            AppRoutes.sellerApplicationReview,
+            arguments: application.id,
+          ),
+        ),
         SellerDashboardNavigationTab.products: SellerProductsPage(
           controller: _productsController,
           onAddProduct: () => _open(AppRoutes.sellerProductForm),
@@ -99,6 +116,8 @@ class _SellerPortalHomeState extends State<SellerPortalHome> {
       SellerDashboardNavigationTab.home =>
         _dashboardController.refreshDashboard(),
       SellerDashboardNavigationTab.products => _productsController.load(),
+      SellerDashboardNavigationTab.applications =>
+        _applicationsController.load(),
       _ => Future<void>.value(),
     });
   }

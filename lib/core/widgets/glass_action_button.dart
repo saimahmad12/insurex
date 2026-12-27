@@ -4,10 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../theme/app_colors.dart';
 
-enum GlassButtonVariant {
-  primary,
-  secondary,
-}
+enum GlassButtonVariant { primary, secondary }
 
 class GlassActionButton extends StatelessWidget {
   const GlassActionButton({
@@ -27,14 +24,11 @@ class GlassActionButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bool isPrimary =
-        variant == GlassButtonVariant.primary;
+    final bool isPrimary = variant == GlassButtonVariant.primary;
 
-    final bool isEnabled =
-        onPressed != null && !isLoading;
+    final bool isEnabled = onPressed != null && !isLoading;
 
-    final BorderRadius borderRadius =
-    BorderRadius.circular(18);
+    final BorderRadius borderRadius = BorderRadius.circular(18);
 
     return AnimatedOpacity(
       duration: const Duration(milliseconds: 180),
@@ -45,10 +39,7 @@ class GlassActionButton extends StatelessWidget {
         child: ClipRRect(
           borderRadius: borderRadius,
           child: BackdropFilter(
-            filter: ImageFilter.blur(
-              sigmaX: 14,
-              sigmaY: 14,
-            ),
+            filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
             child: Material(
               color: Colors.transparent,
               child: Ink(
@@ -61,32 +52,26 @@ class GlassActionButton extends StatelessWidget {
                   ),
                   gradient: isPrimary
                       ? const LinearGradient(
-                    colors: <Color>[
-                      AppColors.blue,
-                      AppColors.blue,
-                      AppColors.blue,
-                    ],
-                  )
+                          colors: <Color>[
+                            AppColors.blue,
+                            AppColors.blue,
+                            AppColors.blue,
+                          ],
+                        )
                       : LinearGradient(
-                    colors: <Color>[
-                      AppColors.white.withValues(
-                        alpha: 0.13,
-                      ),
-                      AppColors.white.withValues(
-                        alpha: 0.045,
-                      ),
-                    ],
-                  ),
+                          colors: <Color>[
+                            AppColors.white.withValues(alpha: 0.13),
+                            AppColors.white.withValues(alpha: 0.045),
+                          ],
+                        ),
                   boxShadow: isPrimary
                       ? <BoxShadow>[
-                    BoxShadow(
-                      color: AppColors.blue.withValues(
-                        alpha: 0.40,
-                      ),
-                      blurRadius: 22,
-                      offset: const Offset(0, 10),
-                    ),
-                  ]
+                          BoxShadow(
+                            color: AppColors.blue.withValues(alpha: 0.40),
+                            blurRadius: 22,
+                            offset: const Offset(0, 10),
+                          ),
+                        ]
                       : null,
                 ),
                 child: InkWell(
@@ -95,34 +80,36 @@ class GlassActionButton extends StatelessWidget {
                   child: Center(
                     child: isLoading
                         ? const SizedBox(
-                      width: 23,
-                      height: 23,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2.4,
-                        color: AppColors.white,
-                      ),
-                    )
+                            width: 23,
+                            height: 23,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2.4,
+                              color: AppColors.white,
+                            ),
+                          )
                         : Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: <Widget>[
-                        Text(
-                          label,
-                          style: TextStyle(
-                            color: isPrimary ? AppColors.white : AppColors.blue,
-                            fontSize: 16,
-                            fontWeight: FontWeight.w700,
+                            mainAxisSize: MainAxisSize.min,
+                            children: <Widget>[
+                              Flexible(
+                                child: Text(
+                                  label,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    color: isPrimary
+                                        ? AppColors.white
+                                        : AppColors.blue,
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ),
+                              if (icon != null) ...<Widget>[
+                                const SizedBox(width: 10),
+                                Icon(icon, color: AppColors.white, size: 20),
+                              ],
+                            ],
                           ),
-                        ),
-                        if (icon != null) ...<Widget>[
-                          const SizedBox(width: 10),
-                          Icon(
-                            icon,
-                            color: AppColors.white,
-                            size: 20,
-                          ),
-                        ],
-                      ],
-                    ),
                   ),
                 ),
               ),
