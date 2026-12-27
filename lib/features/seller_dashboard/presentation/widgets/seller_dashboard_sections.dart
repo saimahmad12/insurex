@@ -1,50 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
-import '../../../../core/widgets/glass_container.dart';
+import '../../../seller_shared/presentation/formatters/seller_formatters.dart';
+import '../../../seller_shared/presentation/widgets/seller_section_card.dart';
+import '../../../seller_shared/presentation/widgets/seller_status_badge.dart';
 import '../../domain/entities/seller_dashboard.dart';
-
-String formatSellerNumber(num value) {
-  final String digits = value.round().abs().toString();
-  final StringBuffer result = StringBuffer();
-  for (int index = 0; index < digits.length; index++) {
-    if (index > 0 && (digits.length - index) % 3 == 0) {
-      result.write(',');
-    }
-    result.write(digits[index]);
-  }
-  return value < 0 ? '-$result' : result.toString();
-}
-
-String formatSellerCurrency(num value) => 'PKR ${formatSellerNumber(value)}';
-
-String _formatCompactCurrency(double value) {
-  if (value >= 1000000) {
-    return 'PKR ${(value / 1000000).toStringAsFixed(1)}M';
-  }
-  if (value >= 1000) {
-    return 'PKR ${(value / 1000).toStringAsFixed(0)}K';
-  }
-  return formatSellerCurrency(value);
-}
-
-String _formatDate(DateTime date) {
-  const List<String> months = <String>[
-    'Jan',
-    'Feb',
-    'Mar',
-    'Apr',
-    'May',
-    'Jun',
-    'Jul',
-    'Aug',
-    'Sep',
-    'Oct',
-    'Nov',
-    'Dec',
-  ];
-  return '${date.day} ${months[date.month - 1]} ${date.year}';
-}
 
 class SellerRecentApplicationsSection extends StatelessWidget {
   const SellerRecentApplicationsSection({
@@ -56,13 +16,13 @@ class SellerRecentApplicationsSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return _SectionCard(
+    return SellerSectionCard(
       title: 'Recent Applications',
       child: Column(
         children: <Widget>[
           for (int index = 0; index < applications.length; index++) ...<Widget>[
             _ApplicationRow(application: applications[index]),
-            if (index != applications.length - 1) const _GlassDivider(),
+            if (index != applications.length - 1) const SellerDivider(),
           ],
         ],
       ),
@@ -96,17 +56,19 @@ class _ApplicationRow extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 8),
-              _StatusBadge(
+              SellerStatusBadge(
                 label: switch (application.status) {
                   SellerApplicationStatus.awaitingReview => 'Awaiting Review',
                   SellerApplicationStatus.documentsRequired =>
                     'Documents Required',
                   SellerApplicationStatus.approved => 'Approved',
                 },
-                accent: switch (application.status) {
-                  SellerApplicationStatus.awaitingReview => AppColors.blue,
-                  SellerApplicationStatus.documentsRequired => AppColors.pink,
-                  SellerApplicationStatus.approved => AppColors.violet,
+                tone: switch (application.status) {
+                  SellerApplicationStatus.awaitingReview =>
+                    SellerStatusTone.info,
+                  SellerApplicationStatus.documentsRequired =>
+                    SellerStatusTone.warning,
+                  SellerApplicationStatus.approved => SellerStatusTone.success,
                 },
               ),
             ],
@@ -121,11 +83,8 @@ class _ApplicationRow extends StatelessWidget {
           ),
           const SizedBox(height: 5),
           Text(
-            '${application.reference}  •  ${_formatDate(application.submittedAt)}',
-            style: TextStyle(
-              color: AppColors.textSecondary,
-              fontSize: 10.5,
-            ),
+            '${application.reference}  •  ${SellerFormatters.date(application.submittedAt)}',
+            style: TextStyle(color: AppColors.textSecondary, fontSize: 10.5),
           ),
         ],
       ),
@@ -140,13 +99,13 @@ class SellerRecentClaimsSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return _SectionCard(
+    return SellerSectionCard(
       title: 'Recent Claims',
       child: Column(
         children: <Widget>[
           for (int index = 0; index < claims.length; index++) ...<Widget>[
             _ClaimRow(claim: claims[index]),
-            if (index != claims.length - 1) const _GlassDivider(),
+            if (index != claims.length - 1) const SellerDivider(),
           ],
         ],
       ),
@@ -180,23 +139,24 @@ class _ClaimRow extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 8),
-              _StatusBadge(
+              SellerStatusBadge(
                 label: switch (claim.status) {
                   SellerClaimStatus.underReview => 'Under Review',
                   SellerClaimStatus.evidenceRequired => 'Evidence Required',
                   SellerClaimStatus.settlementReady => 'Settlement Ready',
                 },
-                accent: switch (claim.status) {
-                  SellerClaimStatus.underReview => AppColors.blue,
-                  SellerClaimStatus.evidenceRequired => AppColors.pink,
-                  SellerClaimStatus.settlementReady => AppColors.violet,
+                tone: switch (claim.status) {
+                  SellerClaimStatus.underReview => SellerStatusTone.info,
+                  SellerClaimStatus.evidenceRequired =>
+                    SellerStatusTone.warning,
+                  SellerClaimStatus.settlementReady => SellerStatusTone.success,
                 },
               ),
             ],
           ),
           const SizedBox(height: 5),
           Text(
-            '${claim.category}  •  ${formatSellerCurrency(claim.claimedAmount)}',
+            '${claim.category}  •  ${SellerFormatters.currency(claim.claimedAmount)}',
             style: TextStyle(
               color: AppColors.textSecondary.withValues(alpha: 0.78),
               fontSize: 11.5,
@@ -204,11 +164,8 @@ class _ClaimRow extends StatelessWidget {
           ),
           const SizedBox(height: 5),
           Text(
-            '${claim.reference}  •  ${_formatDate(claim.submittedAt)}',
-            style: TextStyle(
-              color: AppColors.textSecondary,
-              fontSize: 10.5,
-            ),
+            '${claim.reference}  •  ${SellerFormatters.date(claim.submittedAt)}',
+            style: TextStyle(color: AppColors.textSecondary, fontSize: 10.5),
           ),
         ],
       ),
@@ -228,7 +185,7 @@ class SellerSalesOverviewCard extends StatelessWidget {
       (double current, SellerSalesPoint point) =>
           point.premium > current ? point.premium : current,
     );
-    return _SectionCard(
+    return SellerSectionCard(
       title: 'Sales Overview',
       child: Padding(
         padding: const EdgeInsets.only(top: 17, bottom: 5),
@@ -247,7 +204,7 @@ class SellerSalesOverviewCard extends StatelessWidget {
                           FittedBox(
                             fit: BoxFit.scaleDown,
                             child: Text(
-                              _formatCompactCurrency(point.premium),
+                              SellerFormatters.compactCurrency(point.premium),
                               style: TextStyle(
                                 color: AppColors.textSecondary.withValues(
                                   alpha: 0.7,
@@ -309,7 +266,7 @@ class SellerPolicyCategoryPerformanceCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return _SectionCard(
+    return SellerSectionCard(
       title: 'Policy Category Performance',
       child: Padding(
         padding: const EdgeInsets.only(top: 8, bottom: 4),
@@ -333,7 +290,7 @@ class SellerPolicyCategoryPerformanceCard extends StatelessWidget {
                             ),
                           ),
                           Text(
-                            '${formatSellerNumber(category.activePolicies)} policies',
+                            '${SellerFormatters.number(category.activePolicies)} policies',
                             style: TextStyle(
                               color: AppColors.textSecondary.withValues(
                                 alpha: 0.7,
@@ -343,7 +300,9 @@ class SellerPolicyCategoryPerformanceCard extends StatelessWidget {
                           ),
                           const SizedBox(width: 8),
                           Text(
-                            _formatCompactCurrency(category.premiumCollected),
+                            SellerFormatters.compactCurrency(
+                              category.premiumCollected,
+                            ),
                             style: const TextStyle(
                               color: AppColors.blue,
                               fontSize: 10.5,
@@ -374,74 +333,5 @@ class SellerPolicyCategoryPerformanceCard extends StatelessWidget {
         ),
       ),
     );
-  }
-}
-
-class _SectionCard extends StatelessWidget {
-  const _SectionCard({required this.title, required this.child});
-
-  final String title;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    return GlassContainer(
-      width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(17, 17, 17, 5),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          Text(
-            title,
-            style: const TextStyle(
-              color: Colors.black87,
-              fontSize: 15,
-              fontWeight: FontWeight.w800,
-            ),
-          ),
-          child,
-        ],
-      ),
-    );
-  }
-}
-
-class _StatusBadge extends StatelessWidget {
-  const _StatusBadge({required this.label, required this.accent});
-
-  final String label;
-  final Color accent;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      constraints: const BoxConstraints(maxWidth: 116),
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      decoration: BoxDecoration(
-        color: accent.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: accent.withValues(alpha: 0.34)),
-      ),
-      child: Text(
-        label,
-        maxLines: 2,
-        textAlign: TextAlign.center,
-        style: TextStyle(
-          color: accent,
-          fontSize: 9,
-          fontWeight: FontWeight.w800,
-          height: 1.1,
-        ),
-      ),
-    );
-  }
-}
-
-class _GlassDivider extends StatelessWidget {
-  const _GlassDivider();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(height: 1, color: AppColors.white.withValues(alpha: 0.08));
   }
 }

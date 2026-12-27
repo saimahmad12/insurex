@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/glass_container.dart';
+import '../../../seller_shared/presentation/formatters/seller_formatters.dart';
 import '../../domain/entities/seller_dashboard.dart';
-import 'seller_dashboard_sections.dart';
 
 class SellerDashboardSummaryGrid extends StatelessWidget {
   const SellerDashboardSummaryGrid({required this.summary, super.key});
@@ -16,37 +16,37 @@ class SellerDashboardSummaryGrid extends StatelessWidget {
       _SummaryItem(
         keyName: 'active_products',
         label: 'Active Products',
-        value: formatSellerNumber(summary.activeProducts),
+        value: SellerFormatters.number(summary.activeProducts),
         icon: Icons.inventory_2_outlined,
       ),
       _SummaryItem(
         keyName: 'pending_applications',
         label: 'Pending Applications',
-        value: formatSellerNumber(summary.pendingApplications),
+        value: SellerFormatters.number(summary.pendingApplications),
         icon: Icons.assignment_late_outlined,
       ),
       _SummaryItem(
         keyName: 'active_policies',
         label: 'Active Policies',
-        value: formatSellerNumber(summary.activePolicies),
+        value: SellerFormatters.number(summary.activePolicies),
         icon: Icons.verified_user_outlined,
       ),
       _SummaryItem(
         keyName: 'open_claims',
         label: 'Open Claims',
-        value: formatSellerNumber(summary.openClaims),
+        value: SellerFormatters.number(summary.openClaims),
         icon: Icons.fact_check_outlined,
       ),
       _SummaryItem(
         keyName: 'premium_collected',
         label: 'Premium Collected',
-        value: formatSellerCurrency(summary.premiumCollected),
+        value: SellerFormatters.currency(summary.premiumCollected),
         icon: Icons.account_balance_wallet_outlined,
       ),
       _SummaryItem(
         keyName: 'pending_settlements',
         label: 'Pending Settlements',
-        value: formatSellerCurrency(summary.pendingSettlements),
+        value: SellerFormatters.currency(summary.pendingSettlements),
         icon: Icons.payments_outlined,
       ),
     ];

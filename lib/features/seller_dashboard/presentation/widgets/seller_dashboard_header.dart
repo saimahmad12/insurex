@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../seller_shared/presentation/widgets/seller_page_header.dart';
 import '../../domain/entities/seller_dashboard.dart';
 
 class SellerDashboardHeader extends StatelessWidget {
@@ -24,14 +25,14 @@ class SellerDashboardHeader extends StatelessWidget {
       children: <Widget>[
         Expanded(child: _CompanyIdentity(account: account)),
         const SizedBox(width: 8),
-        _HeaderAction(
+        SellerHeaderButton(
           key: const Key('seller_dashboard_notifications'),
           tooltip: 'Seller notifications',
           icon: Icons.notifications_none_rounded,
           onPressed: onNotifications,
         ),
         const SizedBox(width: 4),
-        _HeaderAction(
+        SellerHeaderButton(
           key: const Key('seller_dashboard_refresh'),
           tooltip: isRefreshing ? 'Refreshing dashboard' : 'Refresh dashboard',
           icon: Icons.refresh_rounded,
@@ -145,35 +146,6 @@ class _CompanyIdentity extends StatelessWidget {
           ),
         ),
       ],
-    );
-  }
-}
-
-class _HeaderAction extends StatelessWidget {
-  const _HeaderAction({
-    required this.tooltip,
-    required this.icon,
-    required this.onPressed,
-    super.key,
-  });
-
-  final String tooltip;
-  final IconData icon;
-  final VoidCallback? onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    return IconButton(
-      tooltip: tooltip,
-      onPressed: onPressed,
-      visualDensity: VisualDensity.compact,
-      constraints: const BoxConstraints.tightFor(width: 40, height: 40),
-      padding: EdgeInsets.zero,
-      style: IconButton.styleFrom(
-        backgroundColor: AppColors.white.withValues(alpha: 0.06),
-        side: BorderSide(color: AppColors.white.withValues(alpha: 0.12)),
-      ),
-      icon: Icon(icon, color: AppColors.white, size: 21),
     );
   }
 }
