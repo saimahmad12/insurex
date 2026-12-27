@@ -94,6 +94,23 @@ class MockSellerProductsRepository implements SellerProductsRepository {
     _products.removeAt(index);
   }
 
+  /// Simulates the backend counting a newly issued policy.
+  void recordIssuedPolicy(String productId) {
+    if (_indexOf(productId) < 0) {
+      return;
+    }
+    _replace(
+      productId,
+      (SellerProduct current) => SellerProduct(
+        id: current.id,
+        details: current.details,
+        status: current.status,
+        activePolicyCount: current.activePolicyCount + 1,
+        updatedAt: current.updatedAt,
+      ),
+    );
+  }
+
   SellerProduct _replace(
     String productId,
     SellerProduct Function(SellerProduct current) update,

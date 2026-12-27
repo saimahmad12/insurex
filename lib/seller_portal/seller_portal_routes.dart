@@ -11,6 +11,11 @@ import '../features/seller_applications/application/controllers/seller_applicati
 import '../features/seller_applications/presentation/pages/seller_application_review_page.dart';
 import '../features/seller_claims/application/controllers/seller_claim_review_controller.dart';
 import '../features/seller_claims/presentation/pages/seller_claim_review_page.dart';
+import '../features/seller_customers/application/controllers/seller_customer_details_controller.dart';
+import '../features/seller_customers/application/controllers/seller_customers_controller.dart';
+import '../features/seller_customers/domain/entities/seller_customer.dart';
+import '../features/seller_customers/presentation/pages/seller_customer_details_page.dart';
+import '../features/seller_customers/presentation/pages/seller_customers_page.dart';
 import '../features/seller_dashboard/domain/entities/seller_dashboard.dart';
 import '../features/seller_products/application/controllers/seller_product_details_controller.dart';
 import '../features/seller_products/application/controllers/seller_product_form_controller.dart';
@@ -33,6 +38,8 @@ class SellerPortalRoutes {
     AppRoutes.sellerDashboard: _dashboard,
     AppRoutes.sellerProductDetails: _productDetails,
     AppRoutes.sellerProductForm: _productForm,
+    AppRoutes.sellerCustomerDetails: _customerDetails,
+    AppRoutes.sellerCustomers: _customers,
     AppRoutes.sellerClaimReview: _claimReview,
     AppRoutes.sellerApplicationReview: _applicationReview,
   };
@@ -169,6 +176,52 @@ class SellerPortalRoutes {
           },
         );
       },
+    );
+  }
+
+  Widget _customers(BuildContext context) {
+    return ControllerScope<SellerCustomersController>(
+      create: () {
+        final SellerCustomersController controller = SellerCustomersController(
+          repository: _dependencies.customersRepository,
+        );
+        unawaited(controller.load());
+        return controller;
+      },
+      builder: (BuildContext context, SellerCustomersController controller) {
+        return SellerCustomersPage(
+          controller: controller,
+          onBack: () => Navigator.of(context).pop(),
+          onCustomerPressed: (SellerCustomer customer) {
+            Navigator.of(context).pushNamed(
+              AppRoutes.sellerCustomerDetails,
+              arguments: customer.id,
+            );
+          },
+        );
+      },
+    );
+  }
+
+  Widget _customerDetails(BuildContext context) {
+    final String customerId = _argument<String>(context) ?? '';
+    return ControllerScope<SellerCustomerDetailsController>(
+      create: () {
+        final SellerCustomerDetailsController controller =
+            SellerCustomerDetailsController(
+              repository: _dependencies.customersRepository,
+              customerId: customerId,
+            );
+        unawaited(controller.load());
+        return controller;
+      },
+      builder:
+          (BuildContext context, SellerCustomerDetailsController controller) {
+            return SellerCustomerDetailsPage(
+              controller: controller,
+              onBack: () => Navigator.of(context).pop(),
+            );
+          },
     );
   }
 

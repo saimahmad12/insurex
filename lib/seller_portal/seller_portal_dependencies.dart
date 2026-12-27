@@ -1,5 +1,6 @@
 import '../features/seller_applications/domain/repositories/seller_applications_repository.dart';
 import '../features/seller_claims/domain/repositories/seller_claims_repository.dart';
+import '../features/seller_customers/domain/repositories/seller_customers_reader.dart';
 import '../features/seller_dashboard/domain/repositories/seller_dashboard_repository.dart';
 import '../features/seller_products/domain/repositories/seller_products_repository.dart';
 
@@ -11,10 +12,12 @@ class SellerPortalDependencies {
     required this.productsRepository,
     required this.applicationsRepository,
     required this.claimsRepository,
+    required this.customersRepository,
   });
 
   final SellerDashboardRepository dashboardRepository;
   final SellerProductsRepository productsRepository;
   final SellerApplicationsRepository applicationsRepository;
   final SellerClaimsRepository claimsRepository;
+  final SellerCustomersReader customersRepository;
 }

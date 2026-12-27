@@ -14,12 +14,14 @@ class SellerDashboardPage extends StatelessWidget {
     required this.controller,
     required this.onNotifications,
     required this.onReturnToLogin,
+    this.onMetricPressed,
     super.key,
   });
 
   final SellerDashboardController controller;
   final VoidCallback onNotifications;
   final VoidCallback onReturnToLogin;
+  final ValueChanged<SellerSummaryMetric>? onMetricPressed;
 
   @override
   Widget build(BuildContext context) {
@@ -72,6 +74,7 @@ class SellerDashboardPage extends StatelessWidget {
               SellerDashboardStatus.refreshing => _DashboardContent(
                 controller: controller,
                 onNotifications: onNotifications,
+                onMetricPressed: onMetricPressed,
               ),
             };
           },
@@ -85,10 +88,12 @@ class _DashboardContent extends StatelessWidget {
   const _DashboardContent({
     required this.controller,
     required this.onNotifications,
+    required this.onMetricPressed,
   });
 
   final SellerDashboardController controller;
   final VoidCallback onNotifications;
+  final ValueChanged<SellerSummaryMetric>? onMetricPressed;
 
   @override
   Widget build(BuildContext context) {
@@ -141,7 +146,10 @@ class _DashboardContent extends StatelessWidget {
                 const SizedBox(height: 24),
                 const _SectionTitle(title: 'Company Summary'),
                 const SizedBox(height: 12),
-                SellerDashboardSummaryGrid(summary: dashboard.summary),
+                SellerDashboardSummaryGrid(
+                  summary: dashboard.summary,
+                  onMetricPressed: onMetricPressed,
+                ),
                 const SizedBox(height: 25),
                 if (isEmpty) ...<Widget>[
                   const SellerDashboardEmptyState(),

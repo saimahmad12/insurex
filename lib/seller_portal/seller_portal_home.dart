@@ -14,6 +14,7 @@ import '../features/seller_dashboard/application/controllers/seller_dashboard_na
 import '../features/seller_dashboard/domain/entities/seller_dashboard.dart';
 import '../features/seller_dashboard/presentation/pages/seller_dashboard_navigation_shell.dart';
 import '../features/seller_dashboard/presentation/pages/seller_dashboard_page.dart';
+import '../features/seller_dashboard/presentation/widgets/seller_dashboard_summary_grid.dart';
 import '../features/seller_products/application/controllers/seller_products_controller.dart';
 import '../features/seller_products/domain/entities/seller_product.dart';
 import '../features/seller_products/presentation/pages/seller_products_page.dart';
@@ -94,6 +95,7 @@ class _SellerPortalHomeState extends State<SellerPortalHome> {
         controller: _dashboardController,
         onNotifications: _showUnavailable,
         onReturnToLogin: _returnToLogin,
+        onMetricPressed: _openMetric,
       ),
       destinations: <SellerDashboardNavigationTab, Widget>{
         SellerDashboardNavigationTab.claims: SellerClaimsPage(
@@ -136,6 +138,30 @@ class _SellerPortalHomeState extends State<SellerPortalHome> {
         _applicationsController.load(),
       _ => Future<void>.value(),
     });
+  }
+
+  void _openMetric(SellerSummaryMetric metric) {
+    switch (metric) {
+      case SellerSummaryMetric.activeProducts:
+        _navigationController.selectTab(SellerDashboardNavigationTab.products);
+      case SellerSummaryMetric.pendingApplications:
+        _navigationController.selectTab(
+          SellerDashboardNavigationTab.applications,
+        );
+      case SellerSummaryMetric.activePolicies:
+        unawaited(_open(AppRoutes.sellerCustomers));
+      case SellerSummaryMetric.openClaims:
+        _openClaims(SellerClaimFilter.open);
+      case SellerSummaryMetric.pendingSettlements:
+        _openClaims(SellerClaimFilter.toSettle);
+      case SellerSummaryMetric.premiumCollected:
+        _showUnavailable();
+    }
+  }
+
+  void _openClaims(SellerClaimFilter filter) {
+    _claimsController.changeFilter(filter);
+    _navigationController.selectTab(SellerDashboardNavigationTab.claims);
   }
 
   void _showUnavailable() {
