@@ -17,6 +17,9 @@ import '../features/seller_customers/domain/entities/seller_customer.dart';
 import '../features/seller_customers/presentation/pages/seller_customer_details_page.dart';
 import '../features/seller_customers/presentation/pages/seller_customers_page.dart';
 import '../features/seller_dashboard/domain/entities/seller_dashboard.dart';
+import '../features/seller_notifications/application/controllers/seller_notifications_controller.dart';
+import '../features/seller_notifications/domain/entities/seller_notification.dart';
+import '../features/seller_notifications/presentation/pages/seller_notifications_page.dart';
 import '../features/seller_products/application/controllers/seller_product_details_controller.dart';
 import '../features/seller_products/application/controllers/seller_product_form_controller.dart';
 import '../features/seller_products/application/validators/seller_product_validator.dart';
@@ -40,6 +43,7 @@ class SellerPortalRoutes {
     AppRoutes.sellerDashboard: _dashboard,
     AppRoutes.sellerProductDetails: _productDetails,
     AppRoutes.sellerProductForm: _productForm,
+    AppRoutes.sellerNotifications: _notifications,
     AppRoutes.sellerReports: _reports,
     AppRoutes.sellerCustomerDetails: _customerDetails,
     AppRoutes.sellerCustomers: _customers,
@@ -243,6 +247,48 @@ class SellerPortalRoutes {
           onBack: () => Navigator.of(context).pop(),
         );
       },
+    );
+  }
+
+  Widget _notifications(BuildContext context) {
+    return ControllerScope<SellerNotificationsController>(
+      create: () {
+        final SellerNotificationsController controller =
+            SellerNotificationsController(
+              repository: _dependencies.notificationsRepository,
+            );
+        unawaited(controller.load());
+        return controller;
+      },
+      builder:
+          (BuildContext context, SellerNotificationsController controller) {
+            return SellerNotificationsPage(
+              controller: controller,
+              onBack: () => Navigator.of(context).pop(),
+              onNotificationPressed: (SellerNotification notification) {
+                unawaited(controller.markAsRead(notification));
+                final String? route = switch (notification.type) {
+                  SellerNotificationType.application =>
+                    AppRoutes.sellerApplicationReview,
+                  SellerNotificationType.claim => AppRoutes.sellerClaimReview,
+                  SellerNotificationType.account => null,
+                };
+                if (route != null && notification.recordId != null) {
+                  Navigator.of(
+                    context,
+                  ).pushNamed(route, arguments: notification.recordId);
+                }
+              },
+              onMarkAllAsRead: () async {
+                if (!await controller.markAllAsRead() && context.mounted) {
+                  _showIfMounted(
+                    context,
+                    'Unable to update notifications. Please try again.',
+                  );
+                }
+              },
+            );
+          },
     );
   }
 

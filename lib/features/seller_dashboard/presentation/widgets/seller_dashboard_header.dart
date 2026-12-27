@@ -10,6 +10,7 @@ class SellerDashboardHeader extends StatelessWidget {
     required this.onNotifications,
     required this.onRefresh,
     required this.isRefreshing,
+    this.unreadNotificationCount = 0,
     super.key,
   });
 
@@ -17,6 +18,7 @@ class SellerDashboardHeader extends StatelessWidget {
   final VoidCallback onNotifications;
   final VoidCallback onRefresh;
   final bool isRefreshing;
+  final int unreadNotificationCount;
 
   @override
   Widget build(BuildContext context) {
@@ -25,11 +27,20 @@ class SellerDashboardHeader extends StatelessWidget {
       children: <Widget>[
         Expanded(child: _CompanyIdentity(account: account)),
         const SizedBox(width: 8),
-        SellerHeaderButton(
-          key: const Key('seller_dashboard_notifications'),
-          tooltip: 'Seller notifications',
-          icon: Icons.notifications_none_rounded,
-          onPressed: onNotifications,
+        Badge(
+          key: unreadNotificationCount == 0
+              ? null
+              : const Key('seller_dashboard_unread_badge'),
+          isLabelVisible: unreadNotificationCount > 0,
+          backgroundColor: AppColors.danger,
+          textColor: AppColors.white,
+          label: Text('$unreadNotificationCount'),
+          child: SellerHeaderButton(
+            key: const Key('seller_dashboard_notifications'),
+            tooltip: 'Seller notifications',
+            icon: Icons.notifications_none_rounded,
+            onPressed: onNotifications,
+          ),
         ),
         const SizedBox(width: 4),
         SellerHeaderButton(

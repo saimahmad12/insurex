@@ -141,6 +141,7 @@ import 'features/seller_reports/data/repositories/aggregated_seller_reports_repo
 import 'features/seller_reports/domain/services/seller_report_builder.dart';
 import 'features/seller_shared/presentation/formatters/seller_formatters.dart';
 import 'features/auth/presentation/widgets/seller_auth_form_fields.dart';
+import 'features/seller_notifications/data/repositories/mock_seller_notifications_repository.dart';
 import 'seller_portal/seller_portal_dependencies.dart';
 import 'seller_portal/seller_portal_routes.dart';
 
@@ -316,6 +317,7 @@ class _InsureXAppState extends State<InsureXApp> {
       ),
       claimsRepository: claimsRepository,
       customersRepository: customersRepository,
+      notificationsRepository: MockSellerNotificationsRepository(),
       productsRepository: productsRepository,
     );
   }

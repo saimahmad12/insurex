@@ -2,6 +2,7 @@ import '../features/seller_applications/domain/repositories/seller_applications_
 import '../features/seller_claims/domain/repositories/seller_claims_repository.dart';
 import '../features/seller_customers/domain/repositories/seller_customers_reader.dart';
 import '../features/seller_dashboard/domain/repositories/seller_dashboard_repository.dart';
+import '../features/seller_notifications/domain/repositories/seller_notifications_repository.dart';
 import '../features/seller_products/domain/repositories/seller_products_repository.dart';
 import '../features/seller_reports/domain/repositories/seller_reports_reader.dart';
 
@@ -15,6 +16,7 @@ class SellerPortalDependencies {
     required this.claimsRepository,
     required this.customersRepository,
     required this.reportsRepository,
+    required this.notificationsRepository,
   });
 
   final SellerDashboardRepository dashboardRepository;
@@ -23,4 +25,5 @@ class SellerPortalDependencies {
   final SellerClaimsRepository claimsRepository;
   final SellerCustomersReader customersRepository;
   final SellerReportsReader reportsRepository;
+  final SellerNotificationsRepository notificationsRepository;
 }
