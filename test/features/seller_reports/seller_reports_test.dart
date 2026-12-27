@@ -48,10 +48,13 @@ void main() {
     expect(report.premiumCollected, 359000);
     expect(report.totalClaims, 7);
     expect(report.settledAmount, 240000);
-    expect(report.approvalRate, closeTo(2 / 3, 0.001));
-    // Decisions took 8, 7 and 6 days.
-    expect(report.averageDecisionDays, closeTo(7, 0.001));
-    expect(report.claimsByStatus[SellerClaimReviewStatus.underReview], 3);
+    expect(report.approvalRate, closeTo(3 / 5, 0.001));
+    // The AI score decides a claim five minutes after it arrives.
+    expect(
+      report.averageDecisionDays,
+      closeTo(5 / Duration.minutesPerDay, 0.0001),
+    );
+    expect(report.claimsByStatus[SellerClaimReviewStatus.underReview], 1);
     expect(report.claimsByRisk[FraudRiskLevel.high], 2);
     expect(report.claimsByRisk[FraudRiskLevel.pending], 1);
   });

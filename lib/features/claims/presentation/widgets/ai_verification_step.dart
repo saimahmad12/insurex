@@ -70,12 +70,9 @@ class AiVerificationStep extends StatelessWidget {
         ],
         const SizedBox(height: 13),
         Text(
-          'AI verification supports claim review and never automatically rejects a claim. Suspicious or inconclusive evidence is sent for manual review.',
+          'Your claim is decided automatically by its risk score: low is approved, high is rejected, and medium needs more evidence.',
           textAlign: TextAlign.center,
-          style: TextStyle(
-            color: AppColors.textSecondary,
-            fontSize: 11.5,
-          ),
+          style: TextStyle(color: AppColors.textSecondary, fontSize: 11.5),
         ),
       ],
     );
@@ -247,10 +244,10 @@ class _VerificationResult extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bool manualReview =
+    final bool needsAttention =
         result.requiresManualReview ||
         result.classification != EvidenceClassification.authentic;
-    final Color statusColor = manualReview
+    final Color statusColor = needsAttention
         ? const Color(0xFFFFC56E)
         : const Color(0xFF49E6A4);
 
@@ -258,7 +255,7 @@ class _VerificationResult extends StatelessWidget {
       key: const Key('verification_result'),
       children: <Widget>[
         Icon(
-          manualReview
+          needsAttention
               ? Icons.rate_review_outlined
               : Icons.verified_user_rounded,
           color: statusColor,
@@ -276,9 +273,9 @@ class _VerificationResult extends StatelessWidget {
         ),
         const SizedBox(height: 7),
         Text(
-          manualReview
-              ? 'Your evidence will be reviewed by a claims specialist.'
-              : 'The incident evidence passed the initial authenticity review.',
+          needsAttention
+              ? 'The AI found something that needs attention in your evidence.'
+              : 'The incident evidence passed the authenticity check.',
           textAlign: TextAlign.center,
           style: TextStyle(
             color: AppColors.textSecondary.withValues(alpha: 0.7),
@@ -303,7 +300,7 @@ class _VerificationResult extends StatelessWidget {
             ),
           ],
         ),
-        if (manualReview) ...<Widget>[
+        if (needsAttention) ...<Widget>[
           const SizedBox(height: 14),
           Container(
             width: double.infinity,
@@ -314,7 +311,7 @@ class _VerificationResult extends StatelessWidget {
               border: Border.all(color: statusColor.withValues(alpha: 0.25)),
             ),
             child: Text(
-              'Manual review required',
+              'The risk score will decide this claim',
               textAlign: TextAlign.center,
               style: TextStyle(
                 color: statusColor,

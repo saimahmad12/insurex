@@ -12,8 +12,8 @@ import '../features/profile/application/controllers/security_settings_controller
 import '../features/profile/presentation/pages/change_password_page.dart';
 import '../features/seller_applications/application/controllers/seller_application_review_controller.dart';
 import '../features/seller_applications/presentation/pages/seller_application_review_page.dart';
-import '../features/seller_claims/application/controllers/seller_claim_review_controller.dart';
-import '../features/seller_claims/presentation/pages/seller_claim_review_page.dart';
+import '../features/seller_claims/application/controllers/seller_claim_details_controller.dart';
+import '../features/seller_claims/presentation/pages/seller_claim_details_page.dart';
 import '../features/seller_customers/application/controllers/seller_customer_details_controller.dart';
 import '../features/seller_customers/application/controllers/seller_customers_controller.dart';
 import '../features/seller_customers/domain/entities/seller_customer.dart';
@@ -56,7 +56,7 @@ class SellerPortalRoutes {
     AppRoutes.sellerReports: _reports,
     AppRoutes.sellerCustomerDetails: _customerDetails,
     AppRoutes.sellerCustomers: _customers,
-    AppRoutes.sellerClaimReview: _claimReview,
+    AppRoutes.sellerClaimDetails: _claimDetails,
     AppRoutes.sellerApplicationReview: _applicationReview,
   };
 
@@ -167,23 +167,23 @@ class SellerPortalRoutes {
     }
   }
 
-  Widget _claimReview(BuildContext context) {
+  Widget _claimDetails(BuildContext context) {
     final String claimId = _argument<String>(context) ?? '';
-    return ControllerScope<SellerClaimReviewController>(
+    return ControllerScope<SellerClaimDetailsController>(
       create: () {
-        final SellerClaimReviewController controller =
-            SellerClaimReviewController(
+        final SellerClaimDetailsController controller =
+            SellerClaimDetailsController(
               repository: _dependencies.claimsRepository,
               claimId: claimId,
             );
         unawaited(controller.load());
         return controller;
       },
-      builder: (BuildContext context, SellerClaimReviewController controller) {
-        return SellerClaimReviewPage(
+      builder: (BuildContext context, SellerClaimDetailsController controller) {
+        return SellerClaimDetailsPage(
           controller: controller,
           onBack: () => Navigator.of(context).pop(),
-          onDecisionSaved: (String message) => _showIfMounted(context, message),
+          onSettled: () => _showIfMounted(context, 'Claim settled.'),
           onCopyTransactionHash: (String hash) async {
             await Clipboard.setData(ClipboardData(text: hash));
             if (context.mounted) {
@@ -279,7 +279,7 @@ class SellerPortalRoutes {
                 final String? route = switch (notification.type) {
                   SellerNotificationType.application =>
                     AppRoutes.sellerApplicationReview,
-                  SellerNotificationType.claim => AppRoutes.sellerClaimReview,
+                  SellerNotificationType.claim => AppRoutes.sellerClaimDetails,
                   SellerNotificationType.account => null,
                 };
                 if (route != null && notification.recordId != null) {

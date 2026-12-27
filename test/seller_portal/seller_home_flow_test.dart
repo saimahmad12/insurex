@@ -14,14 +14,14 @@ void main() {
     WidgetTester tester,
   ) async {
     await openSellerPortal(tester);
-    expect(metric('pending_settlements', 'PKR 865,000'), findsOneWidget);
+    expect(metric('pending_settlements', 'PKR 1,295,000'), findsOneWidget);
     await tapSellerKey(tester, 'seller_summary_pending_settlements');
     await tapSellerKey(tester, 'seller_claim_CLM-SYN-7815');
     await tapSellerKey(tester, 'seller_claim_settle');
     await tapSellerKey(tester, 'seller_confirm_button');
     await tapSellerKey(tester, 'seller_page_back');
     await openSellerTab(tester, 'home');
-    expect(metric('pending_settlements', 'PKR 0'), findsOneWidget);
+    expect(metric('pending_settlements', 'PKR 385,000'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

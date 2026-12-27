@@ -85,12 +85,7 @@ class SellerClaim {
       status == SellerClaimReviewStatus.underReview ||
       status == SellerClaimReviewStatus.evidenceRequired;
 
-  bool get canBeDecided => status == SellerClaimReviewStatus.underReview;
-
   bool get canBeSettled => status == SellerClaimReviewStatus.approved;
-
-  bool isPayable(double amount) =>
-      amount.isFinite && amount > 0 && amount <= maximumPayable;
 
   SellerClaim copyWith({
     SellerClaimReviewStatus? status,

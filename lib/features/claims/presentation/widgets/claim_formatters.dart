@@ -77,7 +77,7 @@ abstract final class ClaimFormatters {
         return 'Verification completed';
       case EvidenceClassification.manipulated:
       case EvidenceClassification.aiGenerated:
-        return 'Submitted for manual review';
+        return 'Evidence raised concerns';
       case EvidenceClassification.inconclusive:
         return 'Additional evidence required';
     }

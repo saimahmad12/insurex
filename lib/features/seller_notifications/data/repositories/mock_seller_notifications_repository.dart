@@ -75,8 +75,8 @@ class MockSellerNotificationsRepository
       SellerNotification(
         id: 'NTF-SYN-4',
         type: SellerNotificationType.claim,
-        title: 'High fraud risk detected',
-        message: 'The AI check flagged the evidence of claim CLM-SYN-7824.',
+        title: 'Claim rejected automatically',
+        message: 'Claim CLM-SYN-7824 has a high AI risk score.',
         createdAt: now.subtract(const Duration(days: 2)),
         isRead: false,
         recordId: 'CLM-SYN-7824',
@@ -85,7 +85,8 @@ class MockSellerNotificationsRepository
         id: 'NTF-SYN-3',
         type: SellerNotificationType.claim,
         title: 'Claim waiting for settlement',
-        message: 'Claim CLM-SYN-7815 is approved and ready to be settled.',
+        message:
+            'Claim CLM-SYN-7815 was approved automatically and can be settled.',
         createdAt: now.subtract(const Duration(days: 4)),
         isRead: true,
         recordId: 'CLM-SYN-7815',

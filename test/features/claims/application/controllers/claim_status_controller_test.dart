@@ -2,11 +2,13 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:insurancex/features/claims/application/controllers/claim_status_controller.dart';
+import 'package:insurancex/features/claims/data/repositories/mock_claim_status_repository.dart';
 import 'package:insurancex/features/claims/domain/entities/ai_verification_result.dart';
 import 'package:insurancex/features/claims/domain/entities/claim_payment.dart';
 import 'package:insurancex/features/claims/domain/entities/claim_submission_result.dart';
 import 'package:insurancex/features/claims/domain/entities/claim_timeline_event.dart';
 import 'package:insurancex/features/claims/domain/entities/incident_details.dart';
+import 'package:insurancex/features/claims/domain/entities/fraud_risk_level.dart';
 import 'package:insurancex/features/claims/domain/entities/insurance_claim.dart';
 import 'package:insurancex/features/claims/domain/repositories/claim_status_repository.dart';
 
@@ -178,36 +180,35 @@ void main() {
       }
     });
 
-    test(
-      'high risk requires manual review and payment visibility is specific',
-      () async {
-        final ClaimStatusController highRisk = ClaimStatusController(
-          repository: _FakeClaimStatusRepository(
-            (String? claimId) async => null,
-          ),
-          initialClaim: _claim(riskScore: 78),
-        );
-        final ClaimStatusController approved = ClaimStatusController(
-          repository: _FakeClaimStatusRepository(
-            (String? claimId) async => null,
-          ),
-          initialClaim: _claim(
-            status: ClaimStatus.approved,
-            includePayment: true,
-          ),
-        );
-        final ClaimStatusController underReview = ClaimStatusController(
-          repository: _FakeClaimStatusRepository(
-            (String? claimId) async => null,
-          ),
-          initialClaim: _claim(status: ClaimStatus.underReview),
-        );
+    test('a newly filed low risk claim is approved automatically', () async {
+      final InsuranceClaim? claim = await MockClaimStatusRepository(
+        delay: Duration.zero,
+      ).getClaimById('CLM-NEW-1');
+      expect(claim?.aiVerificationResult?.fraudRiskScore, 20);
+      expect(claim?.status, ClaimStatus.approved);
+    });
 
-        expect(highRisk.requiresManualReview, isTrue);
-        expect(approved.showPaymentCard, isTrue);
-        expect(underReview.showPaymentCard, isFalse);
-      },
-    );
+    test('risk level and payment visibility are specific', () async {
+      final ClaimStatusController highRisk = ClaimStatusController(
+        repository: _FakeClaimStatusRepository((String? claimId) async => null),
+        initialClaim: _claim(riskScore: 78),
+      );
+      final ClaimStatusController approved = ClaimStatusController(
+        repository: _FakeClaimStatusRepository((String? claimId) async => null),
+        initialClaim: _claim(
+          status: ClaimStatus.approved,
+          includePayment: true,
+        ),
+      );
+      final ClaimStatusController underReview = ClaimStatusController(
+        repository: _FakeClaimStatusRepository((String? claimId) async => null),
+        initialClaim: _claim(status: ClaimStatus.underReview),
+      );
+
+      expect(highRisk.fraudRiskLevel, FraudRiskLevel.high);
+      expect(approved.showPaymentCard, isTrue);
+      expect(underReview.showPaymentCard, isFalse);
+    });
   });
 }
 

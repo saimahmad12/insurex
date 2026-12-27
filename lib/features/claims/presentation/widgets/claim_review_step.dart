@@ -141,15 +141,7 @@ class ClaimReviewStep extends StatelessWidget {
                 verificationResult.classification,
               ),
             ),
-            _ReviewValue(
-              label: 'Manual review',
-              value:
-                  verificationResult.requiresManualReview ||
-                      verificationResult.classification !=
-                          EvidenceClassification.authentic
-                  ? 'Required'
-                  : 'Not currently required',
-            ),
+            _ReviewValue(label: 'Decision', value: 'Automatic, by risk score'),
           ],
         ),
         const SizedBox(height: 16),

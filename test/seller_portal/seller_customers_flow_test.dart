@@ -39,6 +39,6 @@ void main() {
       findsOneWidget,
     );
     expect(find.byKey(const Key('seller_claim_CLM-SYN-7815')), findsOneWidget);
-    expect(find.byKey(const Key('seller_claim_CLM-SYN-7821')), findsNothing);
+    expect(find.byKey(const Key('seller_claim_CLM-SYN-7824')), findsNothing);
   });
 }

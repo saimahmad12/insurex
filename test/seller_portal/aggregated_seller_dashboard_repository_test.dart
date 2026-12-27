@@ -47,12 +47,20 @@ void main() {
     final SellerDashboard result = await load();
     expect(result.summary.pendingApplications, 3);
     expect(result.summary.activePolicies, 7);
-    expect(result.summary.openClaims, 4);
+    expect(result.summary.openClaims, 2);
     expect(result.summary.premiumCollected, 359000);
-    expect(result.summary.pendingSettlements, 865000);
+    expect(result.summary.pendingSettlements, 1295000);
     expect(
       result.recentClaims.map((SellerRecentClaim claim) => claim.reference),
       <String>['CLM-SYN-7826', 'CLM-SYN-7824', 'CLM-SYN-7821'],
+    );
+    expect(
+      result.recentClaims.map((SellerRecentClaim claim) => claim.status),
+      <SellerClaimStatus>[
+        SellerClaimStatus.underReview,
+        SellerClaimStatus.rejected,
+        SellerClaimStatus.settlementReady,
+      ],
     );
     expect(result.recentApplications, hasLength(3));
   });
@@ -60,13 +68,10 @@ void main() {
   test('decisions change the figures', () async {
     await applications.approve('APP-SYN-1048');
     await claims.settle('CLM-SYN-7815');
-    await claims.reject('CLM-SYN-7824', reason: 'Evidence was manipulated.');
     final SellerDashboard result = await load();
     expect(result.summary.pendingApplications, 2);
     expect(result.summary.activePolicies, 8);
     expect(result.summary.premiumCollected, 407000);
-    expect(result.summary.pendingSettlements, 0);
-    expect(result.summary.openClaims, 3);
-    expect(result.recentClaims[1].status, SellerClaimStatus.rejected);
+    expect(result.summary.pendingSettlements, 385000);
   });
 }

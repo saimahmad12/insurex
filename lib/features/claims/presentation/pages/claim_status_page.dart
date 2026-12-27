@@ -190,11 +190,7 @@ class _ClaimStatusPageState extends State<ClaimStatusPage> {
                         aiResult != null,
                   ),
                   const SizedBox(height: 24),
-                  AiVerificationSummaryCard(
-                    claim: claim,
-                    requiresManualReview:
-                        widget.controller.requiresManualReview,
-                  ),
+                  AiVerificationSummaryCard(claim: claim),
                   const SizedBox(height: 24),
                   const _SectionTitle(title: 'Submitted Incident Images'),
                   const SizedBox(height: 12),
