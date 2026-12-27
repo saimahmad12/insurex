@@ -290,7 +290,7 @@ class SellerPolicyCategoryPerformanceCard extends StatelessWidget {
                             ),
                           ),
                           Text(
-                            '${SellerFormatters.number(category.activePolicies)} policies',
+                            '${SellerFormatters.number(category.activePolicies)} ${category.activePolicies == 1 ? 'policy' : 'policies'}',
                             style: TextStyle(
                               color: AppColors.textSecondary.withValues(
                                 alpha: 0.7,

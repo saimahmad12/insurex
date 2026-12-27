@@ -23,6 +23,8 @@ import '../features/seller_products/application/validators/seller_product_valida
 import '../features/seller_products/domain/entities/seller_product.dart';
 import '../features/seller_products/presentation/pages/seller_product_details_page.dart';
 import '../features/seller_products/presentation/pages/seller_product_form_page.dart';
+import '../features/seller_reports/application/controllers/seller_reports_controller.dart';
+import '../features/seller_reports/presentation/pages/seller_reports_page.dart';
 import 'controller_scope.dart';
 import 'seller_portal_dependencies.dart';
 import 'seller_portal_home.dart';
@@ -38,6 +40,7 @@ class SellerPortalRoutes {
     AppRoutes.sellerDashboard: _dashboard,
     AppRoutes.sellerProductDetails: _productDetails,
     AppRoutes.sellerProductForm: _productForm,
+    AppRoutes.sellerReports: _reports,
     AppRoutes.sellerCustomerDetails: _customerDetails,
     AppRoutes.sellerCustomers: _customers,
     AppRoutes.sellerClaimReview: _claimReview,
@@ -222,6 +225,24 @@ class SellerPortalRoutes {
               onBack: () => Navigator.of(context).pop(),
             );
           },
+    );
+  }
+
+  Widget _reports(BuildContext context) {
+    return ControllerScope<SellerReportsController>(
+      create: () {
+        final SellerReportsController controller = SellerReportsController(
+          repository: _dependencies.reportsRepository,
+        );
+        unawaited(controller.load());
+        return controller;
+      },
+      builder: (BuildContext context, SellerReportsController controller) {
+        return SellerReportsPage(
+          controller: controller,
+          onBack: () => Navigator.of(context).pop(),
+        );
+      },
     );
   }
 

@@ -137,6 +137,10 @@ import 'features/seller_applications/data/repositories/mock_seller_applications_
 import 'features/seller_applications/domain/entities/seller_application.dart';
 import 'features/seller_claims/data/repositories/mock_seller_claims_repository.dart';
 import 'features/seller_customers/data/repositories/mock_seller_customers_repository.dart';
+import 'features/seller_reports/data/repositories/aggregated_seller_reports_repository.dart';
+import 'features/seller_reports/domain/services/seller_report_builder.dart';
+import 'features/seller_shared/presentation/formatters/seller_formatters.dart';
+import 'features/auth/presentation/widgets/seller_auth_form_fields.dart';
 import 'seller_portal/seller_portal_dependencies.dart';
 import 'seller_portal/seller_portal_routes.dart';
 
@@ -291,7 +295,17 @@ class _InsureXAppState extends State<InsureXApp> {
         MockSellerCustomersRepository();
     final MockSellerProductsRepository productsRepository =
         MockSellerProductsRepository();
+    final MockSellerClaimsRepository claimsRepository =
+        MockSellerClaimsRepository();
     return SellerPortalDependencies(
+      reportsRepository: AggregatedSellerReportsRepository(
+        customersReader: customersRepository,
+        claimsReader: claimsRepository,
+        builder: SellerReportBuilder(
+          categoryLabel: (InsuranceCategory category) => category.label,
+          monthLabel: SellerFormatters.month,
+        ),
+      ),
       dashboardRepository:
           widget.sellerDashboardRepository ?? MockSellerDashboardRepository(),
       applicationsRepository: MockSellerApplicationsRepository(
@@ -300,7 +314,7 @@ class _InsureXAppState extends State<InsureXApp> {
           productsRepository.recordIssuedPolicy(application.productId);
         },
       ),
-      claimsRepository: MockSellerClaimsRepository(),
+      claimsRepository: claimsRepository,
       customersRepository: customersRepository,
       productsRepository: productsRepository,
     );

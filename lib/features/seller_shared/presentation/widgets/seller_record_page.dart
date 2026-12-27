@@ -4,6 +4,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../application/controllers/seller_record_controller.dart';
 import 'seller_page.dart';
 import 'seller_page_header.dart';
+import 'seller_record_state_view.dart';
 import 'seller_state_view.dart';
 
 /// Shared layout for the details of one seller record.
@@ -49,7 +50,11 @@ class SellerRecordPage<T extends Object> extends StatelessWidget {
               if (isLoaded)
                 ...contentBuilder(context, record)
               else
-                _buildState(),
+                SellerRecordStateView(
+                  controller: controller,
+                  notFoundMessage: notFoundMessage,
+                  onBack: onBack,
+                ),
               if (isLoaded &&
                   controller.actionErrorMessage != null) ...<Widget>[
                 const SizedBox(height: 14),
@@ -60,27 +65,5 @@ class SellerRecordPage<T extends Object> extends StatelessWidget {
         },
       ),
     );
-  }
-
-  Widget _buildState() {
-    return switch (controller.status) {
-      SellerRecordStatus.notFound => SellerMessageView(
-        key: const Key('seller_record_not_found'),
-        icon: Icons.search_off_rounded,
-        title: 'Not found',
-        message: notFoundMessage,
-        actionLabel: 'Go Back',
-        onAction: onBack,
-      ),
-      SellerRecordStatus.failure => SellerMessageView(
-        key: const Key('seller_record_error'),
-        icon: Icons.cloud_off_outlined,
-        title: 'Something went wrong',
-        message: controller.errorMessage ?? 'Please try again.',
-        actionLabel: 'Try Again',
-        onAction: controller.load,
-      ),
-      _ => const SellerLoadingView(),
-    };
   }
 }

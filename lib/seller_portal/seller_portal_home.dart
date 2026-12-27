@@ -155,7 +155,7 @@ class _SellerPortalHomeState extends State<SellerPortalHome> {
       case SellerSummaryMetric.pendingSettlements:
         _openClaims(SellerClaimFilter.toSettle);
       case SellerSummaryMetric.premiumCollected:
-        _showUnavailable();
+        unawaited(_open(AppRoutes.sellerReports));
     }
   }
 
