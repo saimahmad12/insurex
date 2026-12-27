@@ -15,6 +15,7 @@ import '../features/seller_dashboard/domain/entities/seller_dashboard.dart';
 import '../features/seller_dashboard/presentation/pages/seller_dashboard_navigation_shell.dart';
 import '../features/seller_dashboard/presentation/pages/seller_dashboard_page.dart';
 import '../features/seller_dashboard/presentation/widgets/seller_dashboard_summary_grid.dart';
+import '../features/seller_notifications/application/controllers/seller_notifications_controller.dart';
 import '../features/seller_products/application/controllers/seller_products_controller.dart';
 import '../features/seller_products/domain/entities/seller_product.dart';
 import '../features/seller_products/presentation/pages/seller_products_page.dart';
@@ -45,6 +46,8 @@ class _SellerPortalHomeState extends State<SellerPortalHome> {
 
   late final SellerClaimsController _claimsController;
 
+  late final SellerNotificationsController _notificationsController;
+
   @override
   void initState() {
     super.initState();
@@ -62,6 +65,9 @@ class _SellerPortalHomeState extends State<SellerPortalHome> {
     _claimsController = SellerClaimsController(
       repository: dependencies.claimsRepository,
     );
+    _notificationsController = SellerNotificationsController(
+      repository: dependencies.notificationsRepository,
+    );
     _navigationController = SellerDashboardNavigationController(
       availableTabs: <SellerDashboardNavigationTab>{
         SellerDashboardNavigationTab.home,
@@ -74,6 +80,9 @@ class _SellerPortalHomeState extends State<SellerPortalHome> {
       },
     )..addListener(_loadSelectedTab);
     unawaited(_dashboardController.loadDashboard());
+    if (widget.account?.isApproved ?? false) {
+      unawaited(_notificationsController.load());
+    }
   }
 
   @override
@@ -81,6 +90,7 @@ class _SellerPortalHomeState extends State<SellerPortalHome> {
     _navigationController.dispose();
     _dashboardController.dispose();
     _productsController.dispose();
+    _notificationsController.dispose();
     _claimsController.dispose();
     _applicationsController.dispose();
     super.dispose();
@@ -91,11 +101,16 @@ class _SellerPortalHomeState extends State<SellerPortalHome> {
     return SellerDashboardNavigationShell(
       navigationController: _navigationController,
       onUnavailableDestination: _showUnavailable,
-      home: SellerDashboardPage(
-        controller: _dashboardController,
-        onNotifications: _showUnavailable,
-        onReturnToLogin: _returnToLogin,
-        onMetricPressed: _openMetric,
+      home: AnimatedBuilder(
+        animation: _notificationsController,
+        builder: (BuildContext context, Widget? child) => SellerDashboardPage(
+          controller: _dashboardController,
+          onNotifications: () =>
+              unawaited(_open(AppRoutes.sellerNotifications)),
+          onReturnToLogin: _returnToLogin,
+          onMetricPressed: _openMetric,
+          unreadNotificationCount: _notificationsController.unreadCount,
+        ),
       ),
       destinations: <SellerDashboardNavigationTab, Widget>{
         SellerDashboardNavigationTab.claims: SellerClaimsPage(
@@ -130,8 +145,7 @@ class _SellerPortalHomeState extends State<SellerPortalHome> {
 
   void _loadSelectedTab() {
     unawaited(switch (_navigationController.selectedTab) {
-      SellerDashboardNavigationTab.home =>
-        _dashboardController.refreshDashboard(),
+      SellerDashboardNavigationTab.home => _refreshHome(),
       SellerDashboardNavigationTab.products => _productsController.load(),
       SellerDashboardNavigationTab.claims => _claimsController.load(),
       SellerDashboardNavigationTab.applications =>
@@ -139,6 +153,11 @@ class _SellerPortalHomeState extends State<SellerPortalHome> {
       _ => Future<void>.value(),
     });
   }
+
+  Future<void> _refreshHome() => Future.wait(<Future<void>>[
+    _dashboardController.refreshDashboard(),
+    _notificationsController.load(),
+  ]);
 
   void _openMetric(SellerSummaryMetric metric) {
     switch (metric) {

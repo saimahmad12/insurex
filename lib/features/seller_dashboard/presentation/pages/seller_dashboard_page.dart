@@ -15,6 +15,7 @@ class SellerDashboardPage extends StatelessWidget {
     required this.onNotifications,
     required this.onReturnToLogin,
     this.onMetricPressed,
+    this.unreadNotificationCount = 0,
     super.key,
   });
 
@@ -22,6 +23,7 @@ class SellerDashboardPage extends StatelessWidget {
   final VoidCallback onNotifications;
   final VoidCallback onReturnToLogin;
   final ValueChanged<SellerSummaryMetric>? onMetricPressed;
+  final int unreadNotificationCount;
 
   @override
   Widget build(BuildContext context) {
@@ -75,6 +77,7 @@ class SellerDashboardPage extends StatelessWidget {
                 controller: controller,
                 onNotifications: onNotifications,
                 onMetricPressed: onMetricPressed,
+                unreadNotificationCount: unreadNotificationCount,
               ),
             };
           },
@@ -89,11 +92,13 @@ class _DashboardContent extends StatelessWidget {
     required this.controller,
     required this.onNotifications,
     required this.onMetricPressed,
+    required this.unreadNotificationCount,
   });
 
   final SellerDashboardController controller;
   final VoidCallback onNotifications;
   final ValueChanged<SellerSummaryMetric>? onMetricPressed;
+  final int unreadNotificationCount;
 
   @override
   Widget build(BuildContext context) {
@@ -122,6 +127,7 @@ class _DashboardContent extends StatelessWidget {
                   onNotifications: onNotifications,
                   onRefresh: controller.refreshDashboard,
                   isRefreshing: controller.isRefreshing,
+                  unreadNotificationCount: unreadNotificationCount,
                 ),
                 if (controller.isRefreshing) ...<Widget>[
                   const SizedBox(height: 13),
