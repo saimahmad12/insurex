@@ -6,6 +6,9 @@ import '../core/navigation/app_routes.dart';
 import '../features/seller_applications/application/controllers/seller_applications_controller.dart';
 import '../features/seller_applications/domain/entities/seller_application.dart';
 import '../features/seller_applications/presentation/pages/seller_applications_page.dart';
+import '../features/seller_claims/application/controllers/seller_claims_controller.dart';
+import '../features/seller_claims/domain/entities/seller_claim.dart';
+import '../features/seller_claims/presentation/pages/seller_claims_page.dart';
 import '../features/seller_dashboard/application/controllers/seller_dashboard_controller.dart';
 import '../features/seller_dashboard/application/controllers/seller_dashboard_navigation_controller.dart';
 import '../features/seller_dashboard/domain/entities/seller_dashboard.dart';
@@ -39,6 +42,8 @@ class _SellerPortalHomeState extends State<SellerPortalHome> {
 
   late final SellerApplicationsController _applicationsController;
 
+  late final SellerClaimsController _claimsController;
+
   @override
   void initState() {
     super.initState();
@@ -53,12 +58,16 @@ class _SellerPortalHomeState extends State<SellerPortalHome> {
     _applicationsController = SellerApplicationsController(
       repository: dependencies.applicationsRepository,
     );
+    _claimsController = SellerClaimsController(
+      repository: dependencies.claimsRepository,
+    );
     _navigationController = SellerDashboardNavigationController(
       availableTabs: <SellerDashboardNavigationTab>{
         SellerDashboardNavigationTab.home,
         if (widget.account?.isApproved ??
             false) ...<SellerDashboardNavigationTab>{
           SellerDashboardNavigationTab.products,
+          SellerDashboardNavigationTab.claims,
           SellerDashboardNavigationTab.applications,
         },
       },
@@ -71,6 +80,7 @@ class _SellerPortalHomeState extends State<SellerPortalHome> {
     _navigationController.dispose();
     _dashboardController.dispose();
     _productsController.dispose();
+    _claimsController.dispose();
     _applicationsController.dispose();
     super.dispose();
   }
@@ -86,6 +96,11 @@ class _SellerPortalHomeState extends State<SellerPortalHome> {
         onReturnToLogin: _returnToLogin,
       ),
       destinations: <SellerDashboardNavigationTab, Widget>{
+        SellerDashboardNavigationTab.claims: SellerClaimsPage(
+          controller: _claimsController,
+          onClaimPressed: (SellerClaim claim) =>
+              _open(AppRoutes.sellerClaimReview, arguments: claim.id),
+        ),
         SellerDashboardNavigationTab.applications: SellerApplicationsPage(
           controller: _applicationsController,
           onApplicationPressed: (SellerApplication application) => _open(
@@ -116,6 +131,7 @@ class _SellerPortalHomeState extends State<SellerPortalHome> {
       SellerDashboardNavigationTab.home =>
         _dashboardController.refreshDashboard(),
       SellerDashboardNavigationTab.products => _productsController.load(),
+      SellerDashboardNavigationTab.claims => _claimsController.load(),
       SellerDashboardNavigationTab.applications =>
         _applicationsController.load(),
       _ => Future<void>.value(),
