@@ -52,7 +52,12 @@ class SellerDashboardSummary {
       pendingSettlements == 0;
 }
 
-enum SellerApplicationStatus { awaitingReview, documentsRequired, approved }
+enum SellerApplicationStatus {
+  awaitingReview,
+  documentsRequired,
+  approved,
+  rejected,
+}
 
 class SellerRecentApplication {
   const SellerRecentApplication({
@@ -70,7 +75,13 @@ class SellerRecentApplication {
   final SellerApplicationStatus status;
 }
 
-enum SellerClaimStatus { underReview, evidenceRequired, settlementReady }
+enum SellerClaimStatus {
+  underReview,
+  evidenceRequired,
+  settlementReady,
+  rejected,
+  settled,
+}
 
 class SellerRecentClaim {
   const SellerRecentClaim({

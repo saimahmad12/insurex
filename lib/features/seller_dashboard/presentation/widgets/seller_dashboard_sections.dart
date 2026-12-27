@@ -62,6 +62,7 @@ class _ApplicationRow extends StatelessWidget {
                   SellerApplicationStatus.documentsRequired =>
                     'Documents Required',
                   SellerApplicationStatus.approved => 'Approved',
+                  SellerApplicationStatus.rejected => 'Rejected',
                 },
                 tone: switch (application.status) {
                   SellerApplicationStatus.awaitingReview =>
@@ -69,6 +70,7 @@ class _ApplicationRow extends StatelessWidget {
                   SellerApplicationStatus.documentsRequired =>
                     SellerStatusTone.warning,
                   SellerApplicationStatus.approved => SellerStatusTone.success,
+                  SellerApplicationStatus.rejected => SellerStatusTone.danger,
                 },
               ),
             ],
@@ -144,12 +146,16 @@ class _ClaimRow extends StatelessWidget {
                   SellerClaimStatus.underReview => 'Under Review',
                   SellerClaimStatus.evidenceRequired => 'Evidence Required',
                   SellerClaimStatus.settlementReady => 'Settlement Ready',
+                  SellerClaimStatus.rejected => 'Rejected',
+                  SellerClaimStatus.settled => 'Settled',
                 },
                 tone: switch (claim.status) {
                   SellerClaimStatus.underReview => SellerStatusTone.info,
                   SellerClaimStatus.evidenceRequired =>
                     SellerStatusTone.warning,
                   SellerClaimStatus.settlementReady => SellerStatusTone.success,
+                  SellerClaimStatus.rejected => SellerStatusTone.danger,
+                  SellerClaimStatus.settled => SellerStatusTone.neutral,
                 },
               ),
             ],
