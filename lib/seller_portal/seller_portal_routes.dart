@@ -6,6 +6,8 @@ import '../core/navigation/app_routes.dart';
 import '../features/auth/domain/entities/account_role.dart';
 import '../features/auth/domain/entities/seller_authentication.dart';
 import '../features/auth/domain/entities/seller_registration.dart';
+import '../features/seller_applications/application/controllers/seller_application_review_controller.dart';
+import '../features/seller_applications/presentation/pages/seller_application_review_page.dart';
 import '../features/seller_dashboard/domain/entities/seller_dashboard.dart';
 import '../features/seller_products/application/controllers/seller_product_details_controller.dart';
 import '../features/seller_products/application/controllers/seller_product_form_controller.dart';
@@ -28,6 +30,7 @@ class SellerPortalRoutes {
     AppRoutes.sellerDashboard: _dashboard,
     AppRoutes.sellerProductDetails: _productDetails,
     AppRoutes.sellerProductForm: _productForm,
+    AppRoutes.sellerApplicationReview: _applicationReview,
   };
 
   Widget _dashboard(BuildContext context) {
@@ -105,6 +108,36 @@ class SellerPortalRoutes {
         );
       },
     );
+  }
+
+  Widget _applicationReview(BuildContext context) {
+    final String applicationId = _argument<String>(context) ?? '';
+    return ControllerScope<SellerApplicationReviewController>(
+      create: () {
+        final SellerApplicationReviewController controller =
+            SellerApplicationReviewController(
+              repository: _dependencies.applicationsRepository,
+              applicationId: applicationId,
+            );
+        unawaited(controller.load());
+        return controller;
+      },
+      builder:
+          (BuildContext context, SellerApplicationReviewController controller) {
+            return SellerApplicationReviewPage(
+              controller: controller,
+              onBack: () => Navigator.of(context).pop(),
+              onDecisionSaved: (String message) =>
+                  _showIfMounted(context, message),
+            );
+          },
+    );
+  }
+
+  static void _showIfMounted(BuildContext context, String message) {
+    if (context.mounted) {
+      showSellerPortalMessage(context, message);
+    }
   }
 
   static T? _argument<T extends Object>(BuildContext context) {

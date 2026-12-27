@@ -1,3 +1,4 @@
+import '../features/seller_applications/domain/repositories/seller_applications_repository.dart';
 import '../features/seller_dashboard/domain/repositories/seller_dashboard_repository.dart';
 import '../features/seller_products/domain/repositories/seller_products_repository.dart';
 
@@ -7,8 +8,10 @@ class SellerPortalDependencies {
   const SellerPortalDependencies({
     required this.dashboardRepository,
     required this.productsRepository,
+    required this.applicationsRepository,
   });
 
   final SellerDashboardRepository dashboardRepository;
   final SellerProductsRepository productsRepository;
+  final SellerApplicationsRepository applicationsRepository;
 }
