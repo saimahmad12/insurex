@@ -14,6 +14,10 @@ abstract final class AppColors {
   static const Color textSecondary = Colors.black54;
   static const Color black = Colors.black54;
 
+  static const Color success = Color(0xFF1B8A5A);
+  static const Color warning = Color(0xFFB26A00);
+  static const Color danger = Color(0xFFB3261E);
+
   static const Color glassSurface = Color(0x24FFFFFF);
   static const Color glassBorder = Color(0x66FFFFFF);
 }
