@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../core/navigation/app_routes.dart';
 import '../features/auth/domain/entities/account_role.dart';
@@ -8,6 +9,8 @@ import '../features/auth/domain/entities/seller_authentication.dart';
 import '../features/auth/domain/entities/seller_registration.dart';
 import '../features/seller_applications/application/controllers/seller_application_review_controller.dart';
 import '../features/seller_applications/presentation/pages/seller_application_review_page.dart';
+import '../features/seller_claims/application/controllers/seller_claim_review_controller.dart';
+import '../features/seller_claims/presentation/pages/seller_claim_review_page.dart';
 import '../features/seller_dashboard/domain/entities/seller_dashboard.dart';
 import '../features/seller_products/application/controllers/seller_product_details_controller.dart';
 import '../features/seller_products/application/controllers/seller_product_form_controller.dart';
@@ -30,6 +33,7 @@ class SellerPortalRoutes {
     AppRoutes.sellerDashboard: _dashboard,
     AppRoutes.sellerProductDetails: _productDetails,
     AppRoutes.sellerProductForm: _productForm,
+    AppRoutes.sellerClaimReview: _claimReview,
     AppRoutes.sellerApplicationReview: _applicationReview,
   };
 
@@ -138,6 +142,34 @@ class SellerPortalRoutes {
     if (context.mounted) {
       showSellerPortalMessage(context, message);
     }
+  }
+
+  Widget _claimReview(BuildContext context) {
+    final String claimId = _argument<String>(context) ?? '';
+    return ControllerScope<SellerClaimReviewController>(
+      create: () {
+        final SellerClaimReviewController controller =
+            SellerClaimReviewController(
+              repository: _dependencies.claimsRepository,
+              claimId: claimId,
+            );
+        unawaited(controller.load());
+        return controller;
+      },
+      builder: (BuildContext context, SellerClaimReviewController controller) {
+        return SellerClaimReviewPage(
+          controller: controller,
+          onBack: () => Navigator.of(context).pop(),
+          onDecisionSaved: (String message) => _showIfMounted(context, message),
+          onCopyTransactionHash: (String hash) async {
+            await Clipboard.setData(ClipboardData(text: hash));
+            if (context.mounted) {
+              _showIfMounted(context, 'Transaction hash copied.');
+            }
+          },
+        );
+      },
+    );
   }
 
   static T? _argument<T extends Object>(BuildContext context) {

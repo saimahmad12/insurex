@@ -57,10 +57,7 @@ class ClaimBlockchainStatusCard extends StatelessWidget {
             const SizedBox(height: 3),
             Text(
               'Transaction hash',
-              style: TextStyle(
-                color: AppColors.textSecondary,
-                fontSize: 11,
-              ),
+              style: TextStyle(color: AppColors.textSecondary, fontSize: 11),
             ),
             const SizedBox(height: 7),
             Container(
@@ -129,18 +126,20 @@ class _BlockchainRow extends StatelessWidget {
           Expanded(
             child: Text(
               label,
-              style: TextStyle(
-                color: AppColors.textSecondary,
-                fontSize: 11.5,
-              ),
+              style: TextStyle(color: AppColors.textSecondary, fontSize: 11.5),
             ),
           ),
-          Text(
-            value,
-            style: const TextStyle(
-              color: Colors.black87,
-              fontSize: 11.5,
-              fontWeight: FontWeight.w600,
+          const SizedBox(width: 12),
+          Flexible(
+            flex: 2,
+            child: Text(
+              value,
+              textAlign: TextAlign.end,
+              style: const TextStyle(
+                color: Colors.black87,
+                fontSize: 11.5,
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ),
         ],

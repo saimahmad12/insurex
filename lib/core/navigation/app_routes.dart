@@ -23,6 +23,8 @@ abstract final class AppRoutes {
 
   static const String sellerProductForm = '/seller/products/form';
 
+  static const String sellerClaimReview = '/seller/claims/review';
+
   static const String sellerApplicationReview = '/seller/applications/review';
 
   static const String forgotPassword = '/forgot-password';
