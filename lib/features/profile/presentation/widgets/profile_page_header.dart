@@ -71,9 +71,9 @@ class _HeaderButton extends StatelessWidget {
       width: 44,
       height: 44,
       decoration: BoxDecoration(
-        color: AppColors.white.withValues(alpha: 0.06),
+        color: AppColors.blue.withValues(alpha: 0.08),
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.white.withValues(alpha: 0.08)),
+        border: Border.all(color: AppColors.blue.withValues(alpha: 0.22)),
       ),
       child: isLoading
           ? const Padding(
@@ -85,7 +85,7 @@ class _HeaderButton extends StatelessWidget {
             )
           : IconButton(
               onPressed: onPressed,
-              icon: Icon(icon, color: AppColors.white, size: 20),
+              icon: Icon(icon, color: AppColors.blue, size: 20),
             ),
     );
   }

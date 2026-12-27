@@ -19,6 +19,10 @@ import '../features/seller_notifications/application/controllers/seller_notifica
 import '../features/seller_products/application/controllers/seller_products_controller.dart';
 import '../features/seller_products/domain/entities/seller_product.dart';
 import '../features/seller_products/presentation/pages/seller_products_page.dart';
+import '../features/seller_profile/application/controllers/seller_profile_controller.dart';
+import '../features/seller_profile/domain/entities/seller_company_profile.dart';
+import '../features/seller_profile/presentation/pages/seller_profile_page.dart';
+import '../features/seller_profile/presentation/widgets/seller_menu_card.dart';
 import 'seller_portal_dependencies.dart';
 import 'seller_portal_messenger.dart';
 
@@ -48,6 +52,8 @@ class _SellerPortalHomeState extends State<SellerPortalHome> {
 
   late final SellerNotificationsController _notificationsController;
 
+  late final SellerProfileController _profileController;
+
   @override
   void initState() {
     super.initState();
@@ -68,12 +74,18 @@ class _SellerPortalHomeState extends State<SellerPortalHome> {
     _notificationsController = SellerNotificationsController(
       repository: dependencies.notificationsRepository,
     );
+    _profileController = SellerProfileController(
+      repository: dependencies.profileRepository,
+      sessionRepository: dependencies.sessionRepository,
+      businessEmail: widget.account?.businessEmail ?? '',
+    );
     _navigationController = SellerDashboardNavigationController(
       availableTabs: <SellerDashboardNavigationTab>{
         SellerDashboardNavigationTab.home,
         if (widget.account?.isApproved ??
             false) ...<SellerDashboardNavigationTab>{
           SellerDashboardNavigationTab.products,
+          SellerDashboardNavigationTab.profile,
           SellerDashboardNavigationTab.claims,
           SellerDashboardNavigationTab.applications,
         },
@@ -90,6 +102,7 @@ class _SellerPortalHomeState extends State<SellerPortalHome> {
     _navigationController.dispose();
     _dashboardController.dispose();
     _productsController.dispose();
+    _profileController.dispose();
     _notificationsController.dispose();
     _claimsController.dispose();
     _applicationsController.dispose();
@@ -113,6 +126,13 @@ class _SellerPortalHomeState extends State<SellerPortalHome> {
         ),
       ),
       destinations: <SellerDashboardNavigationTab, Widget>{
+        SellerDashboardNavigationTab.profile: SellerProfilePage(
+          controller: _profileController,
+          menuItems: _profileMenu,
+          onEdit: (SellerCompanyProfile profile) =>
+              _open(AppRoutes.sellerProfileEdit, arguments: profile),
+          onLoggedOut: _returnToLogin,
+        ),
         SellerDashboardNavigationTab.claims: SellerClaimsPage(
           controller: _claimsController,
           onClaimPressed: (SellerClaim claim) =>
@@ -135,6 +155,59 @@ class _SellerPortalHomeState extends State<SellerPortalHome> {
     );
   }
 
+  List<SellerMenuItem> get _profileMenu => <SellerMenuItem>[
+    _menuItem(
+      'customers',
+      'Customers',
+      Icons.groups_outlined,
+      AppRoutes.sellerCustomers,
+    ),
+    _menuItem(
+      'reports',
+      'Reports & Analytics',
+      Icons.insights_outlined,
+      AppRoutes.sellerReports,
+    ),
+    _menuItem(
+      'password',
+      'Change Password',
+      Icons.lock_outline_rounded,
+      AppRoutes.sellerChangePassword,
+    ),
+    _menuItem(
+      'help',
+      'Help and Support',
+      Icons.help_outline_rounded,
+      AppRoutes.helpSupport,
+    ),
+    _menuItem(
+      'privacy',
+      'Privacy Policy',
+      Icons.privacy_tip_outlined,
+      AppRoutes.privacyPolicy,
+    ),
+    _menuItem(
+      'terms',
+      'Terms and Conditions',
+      Icons.description_outlined,
+      AppRoutes.termsAndConditions,
+    ),
+  ];
+
+  SellerMenuItem _menuItem(
+    String name,
+    String label,
+    IconData icon,
+    String route,
+  ) {
+    return SellerMenuItem(
+      name: name,
+      label: label,
+      icon: icon,
+      onPressed: () => Navigator.of(context).pushNamed(route),
+    );
+  }
+
   /// Opens a route and refreshes the current tab once it closes.
   Future<void> _open(String route, {Object? arguments}) async {
     await Navigator.of(context).pushNamed(route, arguments: arguments);
@@ -147,10 +220,10 @@ class _SellerPortalHomeState extends State<SellerPortalHome> {
     unawaited(switch (_navigationController.selectedTab) {
       SellerDashboardNavigationTab.home => _refreshHome(),
       SellerDashboardNavigationTab.products => _productsController.load(),
+      SellerDashboardNavigationTab.profile => _profileController.load(),
       SellerDashboardNavigationTab.claims => _claimsController.load(),
       SellerDashboardNavigationTab.applications =>
         _applicationsController.load(),
-      _ => Future<void>.value(),
     });
   }
 
@@ -186,7 +259,7 @@ class _SellerPortalHomeState extends State<SellerPortalHome> {
   void _showUnavailable() {
     showSellerPortalMessage(
       context,
-      'This feature will be available in the next module.',
+      'Available after your company account is approved.',
     );
   }
 

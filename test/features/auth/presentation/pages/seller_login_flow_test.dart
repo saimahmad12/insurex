@@ -40,25 +40,26 @@ void main() {
     expect(find.text('Company Portal'), findsNothing);
   });
 
-  testWidgets('unavailable seller tabs keep Home and show feedback', (
+  testWidgets('approved seller can open every tab', (
     WidgetTester tester,
   ) async {
     await _openSellerLogin(tester);
     await _login(tester, 'approved@insurex.test');
 
-    for (final String tab in <String>['profile']) {
+    for (final String tab in <String>[
+      'products',
+      'applications',
+      'claims',
+      'profile',
+      'home',
+    ]) {
       await tester.tap(find.byKey(Key('seller_navigation_$tab')));
-      await tester.pump();
+      await tester.pumpAndSettle();
 
       expect(
-        find.text('This feature will be available in the next module.'),
+        find.byKey(Key('seller_navigation_${tab}_selected')),
         findsOneWidget,
       );
-      expect(
-        find.byKey(const Key('seller_navigation_home_selected')),
-        findsOneWidget,
-      );
-      expect(find.text('Company Summary'), findsOneWidget);
     }
   });
 

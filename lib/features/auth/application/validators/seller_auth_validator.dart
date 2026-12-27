@@ -122,6 +122,36 @@ class SellerAuthValidator {
     return errors;
   }
 
+  /// Validates the details an approved company can still change.
+  Map<SellerRegistrationField, String> validateContactDetails({
+    required String businessPhoneNumber,
+    required String officeAddress,
+    required String authorizedRepresentativeName,
+  }) {
+    final Map<SellerRegistrationField, String> errors =
+        <SellerRegistrationField, String>{};
+    _addIfInvalid(
+      errors,
+      SellerRegistrationField.businessPhoneNumber,
+      _validatePhone(businessPhoneNumber),
+    );
+    _addIfInvalid(
+      errors,
+      SellerRegistrationField.officeAddress,
+      _validateAddress(officeAddress),
+    );
+    _addIfInvalid(
+      errors,
+      SellerRegistrationField.authorizedRepresentativeName,
+      _validateRequiredName(
+        authorizedRepresentativeName,
+        emptyMessage: 'Enter the authorized representative name.',
+        invalidMessage: 'Enter a valid representative name.',
+      ),
+    );
+    return errors;
+  }
+
   Map<SellerLoginField, String> validateLogin({
     required String businessEmail,
     required String password,
